@@ -6,3 +6,24 @@
 
 .event + .event{margin-top:16px}.event[hidden]{display:none}
 .event[hidden] + .event{margin-top:0}
+
+/* Solicitud de admisión */
+.admission-layout{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:54px;align-items:start}
+.admission-intro h2{margin-bottom:20px}.admission-intro>p:not(.eyebrow){max-width:440px;font-size:17px}
+.admission-intro .admission-privacy{font-size:14px!important;color:#ffe1e2;line-height:1.55;border-top:1px solid #ffffff45;padding:18px 0 0;margin-top:24px}
+.admission-intro .social{display:inline-block;padding:8px 0}
+.admission-card{background:#171717;color:var(--white);border:1px solid #ffffff28;border-radius:8px;padding:28px;box-shadow:0 12px 30px #0003}
+.admission-card h3{margin:0 0 6px;font-size:26px}.admission-card>p{color:var(--muted);font-size:14px;margin-bottom:20px}
+.admission-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
+.admission-fields label,.admission-result label{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:13px;font-weight:700;color:var(--white)}
+.admission-wide{grid-column:1/-1}
+.admission-card input,.admission-card select,.admission-card textarea{display:block;width:100%;min-width:0;color:var(--white);background:#252525;border:1px solid #555;border-radius:4px;padding:11px 12px;font:inherit;font-weight:400;font-size:15px;line-height:1.4;color-scheme:dark}
+.admission-card input:focus,.admission-card select:focus,.admission-card textarea:focus{outline:2px solid #ff7075;outline-offset:1px}
+.admission-card textarea{resize:vertical}.admission-submit{width:100%;margin-top:20px;cursor:pointer;font:inherit;font-weight:750}
+.admission-submit:disabled{opacity:.5;cursor:not-allowed}.admission-result{margin-top:26px;border-top:1px solid #444;padding-top:22px}
+.admission-result[hidden]{display:none}.admission-result textarea{margin-top:8px}
+.admission-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.admission-actions button{cursor:pointer;font:inherit;font-weight:750}
+.admission-actions a,.admission-actions button{font-size:13px;padding:12px 15px}
+#ad-status{font-size:13px;color:#ccc;margin:14px 0 0}
+@media(max-width:850px){.admission-layout{grid-template-columns:1fr;gap:27px}.admission-intro>p:not(.eyebrow){max-width:650px}.admission-card{max-width:680px;width:100%}}
+@media(max-width:520px){.admission-fields{grid-template-columns:1fr;gap:14px}.admission-card{padding:20px}.admission-actions{flex-direction:column}.admission-actions>*{width:100%}}

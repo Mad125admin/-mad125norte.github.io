@@ -16,3 +16,45 @@ events.forEach(event => {
 });
 const empty = document.querySelector('.event-empty');
 if (empty) empty.hidden = events.some(event => !event.hidden);
+
+// La solicitud se compone en el dispositivo: no se almacena ni se transmite.
+const admissionForm = document.getElementById('admission-form');
+if (admissionForm) {
+  const message = document.getElementById('ad-message');
+  const result = document.getElementById('admission-result');
+  const status = document.getElementById('ad-status');
+  const copy = document.getElementById('ad-copy');
+  admissionForm.querySelector('button[type="submit"]').disabled = false;
+  const questions = [
+    ['ad-name','Nombre'], ['ad-age','Edad'], ['ad-zone','Zona'],
+    ['ad-bike','Moto actual (marca, modelo y cilindrada)'],
+    ['ad-time','Tiempo conduciendo'], ['ad-group','Experiencia en rutas en grupo'],
+    ['ad-goal','Qué busco en la comunidad']
+  ];
+  admissionForm.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const [id] of questions) {
+      const field = document.getElementById(id);
+      if (!field.value.trim()) { field.focus(); return; }
+    }
+    const answers = questions.map(([id,label]) => label + ': ' + document.getElementById(id).value.trim());
+    message.value = ['¡Buenas! 🏍️✌️ Quiero unirme a MAD125NORTE. Os dejo mis respuestas:', '', ...answers, '', '¡Muchas gracias!'].join('\n');
+    result.hidden = false;
+    status.textContent = 'En el perfil @mad125norte, pulsa Mensaje, pega tu solicitud y envíala.';
+    result.scrollIntoView({block:'nearest'});
+    copy.focus({preventScroll:true});
+  });
+  admissionForm.addEventListener('input', () => { result.hidden = true; message.value=''; });
+  copy.addEventListener('click', async () => {
+    try {
+      if (!navigator.clipboard) throw new Error('Portapapeles no disponible');
+      await navigator.clipboard.writeText(message.value);
+      status.textContent = 'Mensaje copiado. Abriendo el perfil de MAD125NORTE…';
+      window.location.assign('https://www.tiktok.com/@mad125norte');
+    } catch (error) {
+      message.focus();
+      message.select();
+      status.textContent = 'No se pudo copiar automáticamente. Selecciona y copia el mensaje y pulsa Abrir perfil de TikTok.';
+    }
+  });
+}

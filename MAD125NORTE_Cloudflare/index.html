@@ -82,7 +82,43 @@
     <div><p class="eyebrow">NUESTRA FILOSOFÍA</p><h2>La seguridad,<br> siempre primero.</h2><p class="body-copy">Estos son los valores que queremos mantener en cada salida.</p></div>
     <ul class="rules"><li><strong>01</strong><div><h3>Respeta las normas de circulación.</h3><p>Conduce de forma responsable y adapta el ritmo a la vía y a tu experiencia.</p></div></li><li><strong>02</strong><div><h3>Cuida al grupo.</h3><p>Respeta las distancias, evita presiones y avisa si tienes que separarte.</p></div></li><li><strong>03</strong><div><h3>Disfruta con respeto.</h3><p>Compañerismo, buena convivencia y cuidado del entorno.</p></div></li></ul>
   </div></section>
-  <section class="section join" id="unete"><div class="wrap join-inner"><div><p class="eyebrow">¿TIENES UNA 125 CC?</p><h2>Nos vemos en<br> la carretera.</h2><p>Escríbenos por TikTok para conocer el proceso de acceso a la comunidad y resolver tus dudas. Allí publicamos nuestras novedades, avisos y próximas rutas.</p></div><div class="join-actions"><a class="button white" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Solicitar acceso por TikTok ↗</a><a class="social" href="https://www.instagram.com/mad125norte/" target="_blank" rel="noopener noreferrer">Síguenos también en Instagram ↗</a></div></div></section>
+  <section class="section join" id="unete">
+  <div class="wrap admission-layout">
+    <div class="admission-intro">
+      <p class="eyebrow">¿TIENES UNA 125 CC?</p>
+      <h2>Nos vemos en<br>la carretera.</h2>
+      <p>¿Quieres unirte a MAD125NORTE? Cuéntanos un poco sobre ti y envíanos tu solicitud por mensaje privado de TikTok. La administración revisará tus respuestas antes de darte acceso.</p>
+      <p class="admission-privacy">Tus respuestas no se guardan ni se envían desde nuestra web. Solo se comparten cuando tú envías el mensaje en TikTok.</p>
+      <a class="social" href="https://www.instagram.com/mad125norte/" target="_blank" rel="noopener noreferrer">Síguenos también en Instagram ↗</a>
+    </div>
+    <div class="admission-card">
+      <h3>Solicitud de acceso</h3>
+      <p>Completa las siete preguntas para preparar tu mensaje.</p>
+      <noscript><p>Activa JavaScript para preparar tu solicitud o responde a estas preguntas directamente por TikTok.</p></noscript>
+      <form id="admission-form">
+        <div class="admission-fields">
+          <label for="ad-name">¿Cómo te llamas?<input id="ad-name" type="text" maxlength="60" placeholder="Tu nombre" required></label>
+          <label for="ad-age">¿Qué edad tienes?<input id="ad-age" type="number" min="1" max="120" step="1" placeholder="Edad" required></label>
+          <label for="ad-zone">¿De qué zona eres?<input id="ad-zone" type="text" maxlength="80" placeholder="Municipio o zona" required></label>
+          <label for="ad-bike">¿Qué moto tienes actualmente?<input id="ad-bike" type="text" maxlength="90" placeholder="Marca, modelo y cilindrada" required></label>
+          <label for="ad-time">¿Cuánto tiempo llevas conduciendo?<input id="ad-time" type="text" maxlength="80" placeholder="Ej. 6 meses" required></label>
+          <label for="ad-group">¿Has salido de ruta en grupo?<select id="ad-group" required><option value="" selected disabled>Selecciona una respuesta</option><option>Sí</option><option>No, sería mi primera vez</option></select></label>
+          <label class="admission-wide" for="ad-goal">¿Qué buscas en nuestra comunidad?<textarea id="ad-goal" rows="3" maxlength="400" placeholder="Cuéntanos qué te gustaría compartir o encontrar" required></textarea></label>
+        </div>
+        <button class="button admission-submit" type="submit" disabled>Preparar mi mensaje</button>
+      </form>
+      <div id="admission-result" class="admission-result" hidden>
+        <label for="ad-message">Tu solicitud lista para enviar</label>
+        <textarea id="ad-message" rows="11" readonly></textarea>
+        <div class="admission-actions">
+          <button class="button" type="button" id="ad-copy">Copiar mensaje y abrir TikTok ↗</button>
+          <a class="button secondary" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Abrir perfil de TikTok</a>
+        </div>
+        <p id="ad-status" role="status" aria-live="polite">En el perfil @mad125norte, pulsa Mensaje, pega tu solicitud y envíala. Si no puedes copiarla automáticamente, selecciona el texto y cópialo manualmente.</p>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 <footer><div class="wrap footer-inner"><a class="brand" href="#inicio">MAD<span class="red">125</span>NORTE</a><p>Comunidad motera · Madrid Norte</p><div><a href="https://www.instagram.com/mad125norte/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">TikTok</a></div></div></footer>
 </body>
