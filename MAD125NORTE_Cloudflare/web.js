@@ -10,9 +10,9 @@ menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
 }));
 // Fecha de Madrid: no anunciamos como próximo un evento cuya fecha ya pasó.
 const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const event = document.querySelector('.event[data-date]');
-if (event && event.dataset.date < today) {
-  event.hidden = true;
-  event.style.display='none';
-  document.querySelector('.event-empty').hidden = false;
-}
+const events = [...document.querySelectorAll('.event[data-date]')];
+events.forEach(event => {
+  event.hidden = event.dataset.date < today;
+});
+const empty = document.querySelector('.event-empty');
+if (empty) empty.hidden = events.some(event => !event.hidden);
