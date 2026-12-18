@@ -45,3 +45,17 @@
 .route-gallery a:hover img{transform:scale(1.04)}
 .history-card .gallery-caption{font-size:12px;color:var(--muted);margin:10px 0 0}
 @media(max-width:450px){.route-gallery a{aspect-ratio:1}}
+
+/* Recuerdos pendientes de clasificar */
+.route-poster{grid-template-columns:minmax(0,200px)}
+.route-poster a{aspect-ratio:3/4}
+.route-poster img{object-fit:contain;object-position:center;background:#111}
+.memories-gallery{margin-top:38px;border-top:1px solid var(--line);padding-top:28px}
+.memories-gallery>h3{margin-bottom:8px;font-size:26px}
+.memories-gallery>.route-note{margin-top:0}
+.memories-group{margin-top:22px}
+.memories-group h4{margin:0;color:var(--white);font-size:16px}
+.memories-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px}
+.memories-gallery .gallery-caption{color:var(--muted);font-size:13px;margin-top:12px}
+@media(max-width:850px){.memories-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.memories-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
