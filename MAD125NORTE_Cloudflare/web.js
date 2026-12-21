@@ -74,5 +74,13 @@ if (holidayNotice && today >= '2026-12-18' && today <= '2027-01-15') {
   holidayNotice.addEventListener('close', () => {
     try { sessionStorage.setItem(key, '1'); } catch (error) {}
   });
+  const holidayBanner = document.getElementById('holiday-banner');
+  if (holidayBanner && typeof holidayNotice.showModal === 'function') {
+    holidayBanner.hidden = false;
+    document.documentElement.classList.add('holiday-active');
+    holidayBanner.addEventListener('click', () => {
+      if (!holidayNotice.open) holidayNotice.showModal();
+    });
+  }
   if (!dismissed && typeof holidayNotice.showModal === 'function') holidayNotice.showModal();
 }
