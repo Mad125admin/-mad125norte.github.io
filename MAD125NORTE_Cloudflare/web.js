@@ -58,3 +58,21 @@ if (admissionForm) {
     }
   });
 }
+
+// Comunicado de Navidad: fechas inclusivas según la zona horaria de Madrid.
+const holidayNotice = document.getElementById('holiday-notice');
+if (holidayNotice && today >= '2026-12-18' && today <= '2027-01-15') {
+  if (empty && !events.some(event => !event.hidden)) {
+    empty.textContent = 'Actividad en pausa por Navidad hasta el 15 de enero de 2027. ¡Felices fiestas!';
+  }
+  const key = 'mad125norte-holiday-2026-dismissed';
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem(key) === '1'; } catch (error) {}
+  holidayNotice.querySelectorAll('[data-holiday-close]').forEach(control => {
+    control.addEventListener('click', () => holidayNotice.close());
+  });
+  holidayNotice.addEventListener('close', () => {
+    try { sessionStorage.setItem(key, '1'); } catch (error) {}
+  });
+  if (!dismissed && typeof holidayNotice.showModal === 'function') holidayNotice.showModal();
+}
