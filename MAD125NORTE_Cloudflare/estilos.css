@@ -85,3 +85,5 @@ html:has(.holiday-dialog[open]){overflow:hidden}
 html.holiday-active{scroll-padding-top:125px}
 @media(max-width:700px){html.holiday-active{scroll-padding-top:115px}html.holiday-active .header nav{top:100%}}
 @media(max-width:340px){.holiday-banner{gap:9px;font-size:12px}.holiday-banner-link{font-size:11px}}
+
+.route-gallery a{min-width:0}.route-gallery .photo-caption{display:block;color:#ddd;font-size:.8rem;line-height:1.35;padding:6px;overflow-wrap:anywhere;white-space:normal}

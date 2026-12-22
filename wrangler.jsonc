@@ -10,7 +10,8 @@
     "run_worker_first": [
       "/admin",
       "/admin/*",
-      "/api/*"
+      "/api/*",
+      "/assets/rutas/*"
     ],
     "not_found_handling": "404-page"
   },

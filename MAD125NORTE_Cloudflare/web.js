@@ -59,51 +59,39 @@ if (admissionForm) {
   });
 }
 
-// Comunicado de Navidad: fechas inclusivas según la zona horaria de Madrid.
-const holidayNotice = document.getElementById('holiday-notice');
-if (holidayNotice && today >= '2026-12-18' && today <= '2027-01-15') {
-  if (empty && !events.some(event => !event.hidden)) {
-    empty.textContent = 'Actividad en pausa por Navidad hasta el 15 de enero de 2027. ¡Felices fiestas!';
-  }
-  const key = 'mad125norte-holiday-2026-dismissed';
-  let dismissed = false;
-  try { dismissed = sessionStorage.getItem(key) === '1'; } catch (error) {}
-  holidayNotice.querySelectorAll('[data-holiday-close]').forEach(control => {
-    control.addEventListener('click', () => holidayNotice.close());
-  });
-  holidayNotice.addEventListener('close', () => {
-    try { sessionStorage.setItem(key, '1'); } catch (error) {}
-  });
-  const holidayBanner = document.getElementById('holiday-banner');
-  if (holidayBanner && typeof holidayNotice.showModal === 'function') {
-    holidayBanner.hidden = false;
-    document.documentElement.classList.add('holiday-active');
-    holidayBanner.addEventListener('click', () => {
-      if (!holidayNotice.open) holidayNotice.showModal();
-    });
-  }
-  if (!dismissed && typeof holidayNotice.showModal === 'function') holidayNotice.showModal();
-}
 
-
-// Fotografías aportadas por miembros: solo devuelve datos públicos y fotos aprobadas.
+// Contenido editable desde el panel de administración.
 (async()=>{
- const root=document.querySelector('#rutas .wrap');if(!root)return;
- try{const response=await fetch('/api/gallery');if(!response.ok)return;const data=await response.json();
+ const text=(tag,content='',cls='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=content;return e};
+ let data={};try{const r=await fetch('/api/gallery',{cache:'no-store'});if(r.ok)data=await r.json()}catch(e){console.warn('Actualizaciones no disponibles temporalmente');}
+ const root=document.querySelector('#rutas .wrap');
+ if(root&&Array.isArray(data.routes)){
  const cards=new Map([...root.querySelectorAll('[data-route-date]')].map(e=>[e.dataset.routeDate,e]));
  const years=new Map();for(const h of root.querySelectorAll('.route-year')){if(h.nextElementSibling?.classList.contains('history-grid'))years.set(h.textContent.trim(),h.nextElementSibling);}
- const text=(tag,content,cls)=>{let e=document.createElement(tag);e.className=cls||'';e.textContent=content;return e;};
- for(const r of data.routes){if(r.date>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()))continue;
- let card=cards.get(r.date),body;
+ const archived=new Set(data.routes.filter(r=>r.hidden).map(r=>r.date));
+ for(const r of data.routes){if(r.date>today||r.hidden){if(r.hidden){cards.get(r.date)?.remove();cards.delete(r.date)}continue;}let card=cards.get(r.date),body;
  if(!card){const year=r.date.slice(0,4);let grid=years.get(year);if(!grid){const h=text('h3',year,'route-year');grid=text('div','','route-grid history-grid');const insert=[...root.querySelectorAll('.route-year')].find(x=>x.textContent.trim()<year);root.insertBefore(h,insert||null);root.insertBefore(grid,insert||null);years.set(year,grid);}
- card=text('article','','route-card history-card');card.dataset.routeDate=r.date;body=text('div','','route-body');let time=text('time',new Date(r.date+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}),'route-meta');time.dateTime=r.date;body.append(time,text('h3',r.title),text('p',r.summary,'route-itinerary'));card.append(body);
- const insertion=[...grid.querySelectorAll('[data-route-date]')].find(e=>e.dataset.routeDate<r.date);grid.insertBefore(card,insertion||null);cards.set(r.date,card);
- }else if(r.published){body=card.querySelector('.route-body');body.querySelector('h3').textContent=r.title;if(r.summary)body.querySelector('.route-itinerary').textContent=r.summary;}
+ card=text('article','','route-card history-card');card.dataset.routeDate=r.date;body=text('div','','route-body');let time=text('time',new Date(r.date+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}),'route-meta');time.dateTime=r.date;body.append(time,text('h3',r.title),text('p',r.summary,'route-itinerary'));card.append(body);const insertion=[...grid.querySelectorAll('[data-route-date]')].find(e=>e.dataset.routeDate<r.date);grid.insertBefore(card,insertion||null);cards.set(r.date,card);
+ }else if(r.published){body=card.querySelector('.route-body');body.querySelector('h3').textContent=r.title;body.querySelector('.route-itinerary').textContent=r.summary;}
  }
- const groups=new Map();for(const photo of data.photos){if(!groups.has(photo.route_date))groups.set(photo.route_date,[]);groups.get(photo.route_date).push(photo);}
- for(const [date,photos] of groups){const card=cards.get(date);if(!card)continue;const body=card.querySelector('.route-body');const gallery=text('div','','route-gallery');gallery.setAttribute('aria-label','Fotografías aportadas por los miembros');
- for(const photo of photos){if(!/^[a-f0-9]{32}$/.test(photo.id))continue;const a=document.createElement('a');a.href='/api/photo/'+photo.id;a.target='_blank';a.rel='noopener noreferrer';const img=document.createElement('img');img.src=a.href;img.alt='Foto de la ruta aportada por la comunidad';img.loading='lazy';img.decoding='async';a.append(img);gallery.append(a);}
- body.append(gallery,text('p',photos.length+' fotos aportadas por la comunidad · Pulsa para ampliar.','gallery-caption'));
+ function imageLink(url,alt,caption){const a=text('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';const img=text('img');img.src=url;img.alt=alt||'Foto de la ruta aportada por la comunidad';img.loading='lazy';img.decoding='async';a.append(img);if(caption)a.append(text('span',caption,'photo-caption'));return a;}
+ const editedGalleries=new Set();
+ for(const p of data.legacy||[]){const old=[...root.querySelectorAll('.route-gallery a')].find(a=>new URL(a.href).pathname===p.path);if(old){editedGalleries.add(old.parentElement);old.remove()}if(p.hidden||archived.has(p.route_date))continue;const card=cards.get(p.route_date);if(!card)continue;const body=card.querySelector('.route-body');let gallery=body.querySelector('.route-gallery');if(!gallery){gallery=text('div','','route-gallery');gallery.setAttribute('aria-label','Fotografías de la ruta');body.append(gallery,text('p','','gallery-caption'))}gallery.append(imageLink(p.path+(p.replaced?'?edit=1':''),p.alt,p.caption));editedGalleries.add(gallery)}
+ for(const g of editedGalleries){const next=g.nextElementSibling;if(!g.children.length){g.remove();if(next?.classList.contains('gallery-caption'))next.remove();continue;}if(next?.classList.contains('gallery-caption'))next.textContent=g.children.length+' fotografías · Pulsa para ampliarlas.';}
+ const groups=new Map();for(const p of data.photos||[]){if(!groups.has(p.route_date))groups.set(p.route_date,[]);groups.get(p.route_date).push(p);}
+ for(const [date,photos] of groups){const card=cards.get(date);if(!card)continue;const body=card.querySelector('.route-body'),gallery=text('div','','route-gallery');gallery.setAttribute('aria-label','Fotografías aportadas por los miembros');for(const p of photos){if(!/^[a-f0-9]{32}$/.test(p.id))continue;gallery.append(imageLink('/api/photo/'+p.id,p.alt,p.caption))}body.append(gallery,text('p',photos.length+' fotos aportadas por la comunidad · Pulsa para ampliar.','gallery-caption'))}
+ for(const [year,grid] of years)if(!grid.querySelector('[data-route-date]')){grid.previousElementSibling?.remove();grid.remove()}
  }
- }catch(e){console.warn('Galerías de miembros no disponibles temporalmente');}
+ const eventRoot=document.getElementById('eventos');
+ if(eventRoot&&Array.isArray(data.events)){for(const e of data.events){if(e.date<today)continue;const article=text('article','','event');article.dataset.date=e.date;const d=new Date(e.date+'T12:00:00'),date=text('div','','date');date.append(text('span',d.toLocaleDateString('es-ES',{month:'short'}).toUpperCase()),text('strong',String(d.getDate())),text('span',String(d.getFullYear())));const body=text('div');body.append(text('p','PRÓXIMO EVENTO','eyebrow'),text('h3',e.title),text('p',e.details));const link=text('a','Consultar información y confirmar asistencia ↗','text-link');link.href='https://www.tiktok.com/@mad125norte';link.target='_blank';link.rel='noopener noreferrer';body.append(link);article.append(date,body);eventRoot.insertBefore(article,empty)}}
+ const holidayNotice=document.getElementById('holiday-notice'),holidayBanner=document.getElementById('holiday-banner');
+ const n=data.notice||{enabled:1,start:'2026-12-18',end:'2027-01-15',updated:'holiday-2026'};
+ const inRange=n.enabled&&today>=n.start&&today<=n.end;
+ if(empty){empty.hidden=[...document.querySelectorAll('.event[data-date]')].some(e=>!e.hidden);if(!empty.hidden&&inRange){if(!data.notice)empty.textContent='Actividad en pausa por Navidad hasta el 15 de enero de 2027. ¡Felices fiestas!';else empty.textContent=n.title+' · Consulta el comunicado en el banner.';}}
+ if(holidayNotice&&holidayBanner&&inRange&&typeof holidayNotice.showModal==='function'){
+ if(data.notice){holidayBanner.querySelector('.holiday-banner-label').textContent=n.banner;document.getElementById('holiday-title').textContent=n.title;const dates=holidayNotice.querySelectorAll('.holiday-dates time');for(const [i,d] of [n.start,n.end].entries()){dates[i].dateTime=d;dates[i].textContent=new Date(d+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}const body=document.getElementById('holiday-text');body.replaceChildren(...n.body.split(/\n+/).filter(Boolean).map(p=>text('p',p)))}
+ const key='mad125norte-notice-'+n.updated;let dismissed=false;try{dismissed=sessionStorage.getItem(key)==='1'||(!data.notice&&sessionStorage.getItem('mad125norte-holiday-2026-dismissed')==='1')}catch(e){}
+ holidayNotice.querySelectorAll('[data-holiday-close]').forEach(c=>c.addEventListener('click',()=>holidayNotice.close()));holidayNotice.addEventListener('close',()=>{try{sessionStorage.setItem(key,'1')}catch(e){}});
+ holidayBanner.hidden=false;document.documentElement.classList.add('holiday-active');holidayBanner.addEventListener('click',()=>{if(!holidayNotice.open)holidayNotice.showModal()});if(!dismissed)holidayNotice.showModal();
+ }
 })();

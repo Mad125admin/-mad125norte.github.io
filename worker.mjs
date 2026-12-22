@@ -1,5 +1,8 @@
 const MAX_BYTES=600000,MAX_TOTAL=500,MAX_ROUTE=80;
 const encoder=new TextEncoder();
+const LEGACY_ROUTES=[{"date":"2026-08-23","title":"El Atazar, Canencia y Miraflores","summary":"Presa de El Atazar · Puerto de Canencia · Aperitivo en Miraflores de la Sierra."},{"date":"2026-08-09","title":"La Morcuera, Navacerrada y La Pedriza","summary":"Puerto de la Morcuera · Presa de Navacerrada · Final previsto en Torreznos La Pedriza."},{"date":"2026-07-18","title":"Cruz Verde y mirador de Ángel Nieto","summary":"Cruz Verde · Mirador de Ángel Nieto."},{"date":"2026-06-21","title":"La Morcuera y Rascafría","summary":"Puerto de la Morcuera → Rascafría."},{"date":"2026-05-23","title":"El Atazar y Pontón de la Oliva","summary":"Colmenar Viejo → Presa de El Atazar → Pontón de la Oliva. Salida de tarde."},{"date":"2026-05-17","title":"Robledo de Chavela","summary":"Colmenar Viejo → Robledo de Chavela."},{"date":"2026-05-01","title":"Cruz Verde","summary":"Itinerario previsto en el cartel (76 km aprox.): Colmenar Viejo → Puente del Grajal → Hoyo de Manzanares → Torrelodones → Galapagar → Presa de Valmayor → Valdemorillo."},{"date":"2026-04-26","title":"Puerto de la Morcuera","summary":"Salida al Puerto de la Morcuera. Compartimos una jornada de montaña, motos y compañía, con paradas para disfrutar de las vistas y recordar la ruta."}];
+const LEGACY_PHOTOS=[{"id":"old-01","date":"2026-08-23","path":"/assets/rutas/fecha-pendiente/foto-01.webp","alt":"Motos aparcadas en la carretera de montaña"},{"id":"old-02","date":"2026-08-23","path":"/assets/rutas/fecha-pendiente/foto-02.webp","alt":"Detalle de una moto de la comunidad"},{"id":"old-03","date":"2026-08-23","path":"/assets/rutas/fecha-pendiente/foto-03.webp","alt":"Motos en el mirador con vistas al paisaje"},{"id":"old-04","date":"2026-08-23","path":"/assets/rutas/fecha-pendiente/foto-04.webp","alt":"Vista del embalse desde la carretera"},{"id":"old-05","date":"2026-08-23","path":"/assets/rutas/fecha-pendiente/foto-05.webp","alt":"Panorámica del embalse y las montañas"},{"id":"old-06","date":"2026-08-09","path":"/assets/rutas/fecha-pendiente/foto-06.webp","alt":"Motos y participantes en una parada de montaña"},{"id":"old-07","date":"2026-08-09","path":"/assets/rutas/fecha-pendiente/foto-07.webp","alt":"Motos aparcadas frente a las montañas"},{"id":"old-08","date":"2026-08-09","path":"/assets/rutas/fecha-pendiente/foto-08.webp","alt":"Vista de las motos durante la parada"},{"id":"old-09","date":"2026-05-17","path":"/assets/rutas/fecha-pendiente/foto-09.webp","alt":"Motos y visitantes junto a una antena parabólica"},{"id":"old-10","date":"2026-05-17","path":"/assets/rutas/fecha-pendiente/foto-10.webp","alt":"Una moto y el grupo junto a la antena parabólica"},{"id":"old-11","date":"2026-05-01","path":"/assets/rutas/2026-05-01/cartel-ruta.webp","alt":"Cartel MAD125NORTE del 1 de mayo de 2026, con motos y el itinerario previsto de 76 kilómetros"},{"id":"old-12","date":"2026-04-26","path":"/assets/rutas/2026-04-26/morcuera-01.webp","alt":"Motos aparcadas en el Puerto de la Morcuera con vistas a la sierra"},{"id":"old-13","date":"2026-04-26","path":"/assets/rutas/2026-04-26/morcuera-02.webp","alt":"Motos y participantes durante una parada de la ruta"},{"id":"old-14","date":"2026-04-26","path":"/assets/rutas/2026-04-26/morcuera-03.webp","alt":"Motos reunidas en el aparcamiento del puerto bajo un cielo despejado"},{"id":"old-15","date":"2026-04-26","path":"/assets/rutas/2026-04-26/morcuera-04.webp","alt":"Motos de la comunidad durante la parada en la Morcuera"}];
+
 const schema=[
 "CREATE TABLE IF NOT EXISTS routes (date TEXT PRIMARY KEY, title TEXT NOT NULL, summary TEXT NOT NULL, code TEXT NOT NULL UNIQUE, expires INTEGER NOT NULL, published INTEGER NOT NULL DEFAULT 0)",
 "CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, route_date TEXT NOT NULL REFERENCES routes(date), author TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','approved')), data BLOB NOT NULL, created INTEGER NOT NULL)",
@@ -8,6 +11,14 @@ const schema=[
 "CREATE TABLE IF NOT EXISTS limits (id TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires INTEGER NOT NULL)",
 "CREATE TRIGGER IF NOT EXISTS photo_quota BEFORE INSERT ON photos WHEN (SELECT count(*) FROM photos)>=500 OR (SELECT count(*) FROM photos WHERE route_date=NEW.route_date)>=80 BEGIN SELECT RAISE(ABORT,'photo quota'); END"
 ];
+schema.push(
+"CREATE TABLE IF NOT EXISTS photo_details (id TEXT PRIMARY KEY REFERENCES photos(id) ON DELETE CASCADE, caption TEXT NOT NULL DEFAULT '', alt TEXT NOT NULL DEFAULT '', trashed INTEGER NOT NULL DEFAULT 0)",
+"CREATE TABLE IF NOT EXISTS legacy_edits (id TEXT PRIMARY KEY, route_date TEXT NOT NULL, caption TEXT NOT NULL DEFAULT '', alt TEXT NOT NULL DEFAULT '', hidden INTEGER NOT NULL DEFAULT 0, replacement BLOB)",
+"CREATE TABLE IF NOT EXISTS route_visibility (date TEXT PRIMARY KEY, hidden INTEGER NOT NULL DEFAULT 0)",
+"CREATE TABLE IF NOT EXISTS site_events (id TEXT PRIMARY KEY, date TEXT NOT NULL, title TEXT NOT NULL, details TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)",
+"CREATE TABLE IF NOT EXISTS site_notice (id INTEGER PRIMARY KEY CHECK(id=1), enabled INTEGER NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL, banner TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, updated INTEGER NOT NULL)",
+"CREATE TRIGGER IF NOT EXISTS photo_move_quota BEFORE UPDATE OF route_date ON photos WHEN OLD.route_date<>NEW.route_date AND (SELECT count(*) FROM photos WHERE route_date=NEW.route_date)>=80 BEGIN SELECT RAISE(ABORT,'photo quota'); END"
+);
 let initialized;
 async function setup(env){if(!initialized)initialized=env.DB.batch(schema.map(sql=>env.DB.prepare(sql))).catch(e=>{initialized=undefined;throw e;});return initialized;}
 const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"same-origin","X-Robots-Tag":"noindex, nofollow"};
@@ -36,14 +47,132 @@ const sameOrigin=(req,url)=>{
 };
 const shell=(title,body,script="")=>'<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+title+' · MAD125NORTE</title><link rel="icon" href="/assets/logo.webp"><link rel="stylesheet" href="/panel.css"><header class="top"><a href="/" class="brand"><img src="/assets/logo.webp" alt=""> MAD<span>125</span>NORTE</a><a href="/">Web pública ↗</a></header><main class="wrap">'+body+'</main>'+(script?'<script defer src="'+script+'"></script>':'')+'</html>';
 const login=(msg="",status=200)=>page(shell("Acceso privado",'<section class="login panel"><img class="emblem" src="/assets/logo.webp" alt="MAD125NORTE"><p class="eyebrow">ADMINISTRACIÓN</p><h1>Acceso privado</h1><p class="muted">Solo para la administración de MAD125NORTE.</p>'+(msg?'<p role="status" class="notice">'+msg+'</p>':'')+'<form action="/admin/login" method="post"><label>Contraseña de administración<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label><button type="submit">Entrar al panel</button></form></section>'),status);
-const adminHTML=()=>shell("Panel privado",'<div class="pagehead"><div><p class="eyebrow">GESTIÓN DE LA COMUNIDAD</p><h1>Panel de administración</h1><p class="muted">Gestiona las rutas y decide qué fotos aparecen en la web.</p></div><form action="/admin/logout" method="post"><button class="secondary">Cerrar sesión</button></form></div><div class="stats"><div><span>Rutas con álbum</span><strong id="routes-count">—</strong></div><div><span>Por revisar</span><strong id="pending-count">—</strong></div><div><span>Publicadas</span><strong id="approved-count">—</strong></div></div><p id="status" role="status" class="notice" hidden></p><div class="grid"><section class="panel"><h2>Crear o seleccionar ruta</h2><form id="route-form"><label>Elegir ruta anterior<select id="known"><option value="">Nueva ruta / elegir fecha</option></select></label><label>Fecha<input id="date" type="date" required></label><label>Nombre de la ruta<input id="title" maxlength="100" required placeholder="Puerto de la Morcuera"></label><label>Descripción / recorrido<textarea id="summary" maxlength="500" rows="3" placeholder="Paradas y breve información"></textarea></label><label>Duración del código<select id="days"><option value="1">24 horas</option><option value="3">3 días</option><option value="7">7 días</option></select></label><label class="check"><input id="published" type="checkbox"> Publicar ficha de ruta (las fotos siempre requieren revisión)</label><button>Guardar ruta y generar código</button></form><p class="muted small">Al generar un código nuevo se desactiva el anterior de la misma fecha.</p></section><section class="panel"><h2>Códigos de acceso</h2><div id="route-list" class="list"><p class="muted">Cargando rutas…</p></div></section></div><section class="panel"><div class="pagehead"><div><h2>Moderación de fotografías</h2><p class="muted small">Las pendientes solo son visibles desde este panel.</p></div><button id="refresh" class="secondary" type="button">Actualizar</button></div><label>Filtrar por fecha<select id="filter"><option value="">Todas las rutas</option></select></label><div class="tabs"><button class="secondary active" id="pending-tab">Pendientes</button><button class="secondary" id="approved-tab">Publicadas</button></div><div id="photos" class="photos"></div><div class="pagination"><button id="prev" class="secondary">← Anterior</button><span id="pagenum"></span><button id="next" class="secondary">Siguiente →</button></div></section>','/admin-panel.js');
+const adminHTML=()=>shell("Panel privado","<div class=\"pagehead\"><div><p class=\"eyebrow\">MAD125NORTE · ADMINISTRACIÓN PRIVADA</p><h1>Panel de administración</h1><p class=\"muted\">Gestiona el contenido de tu comunidad desde un solo lugar.</p></div><form action=\"/admin/logout\" method=\"post\"><button class=\"secondary\">Cerrar sesión</button></form></div>\n<div class=\"stats\"><div><span>Rutas</span><strong id=\"routes-count\">—</strong></div><div><span>Fotos pendientes</span><strong id=\"pending-count\">—</strong></div><div><span>Fotos publicadas</span><strong id=\"approved-count\">—</strong></div></div>\n<nav class=\"tabs admin-nav\" aria-label=\"Administración\"><button class=\"secondary active\" data-view=\"photos\">Fotografías</button><button class=\"secondary\" data-view=\"routes\">Rutas y códigos</button><button class=\"secondary\" data-view=\"content\">Eventos y avisos</button></nav>\n<p id=\"status\" role=\"status\" class=\"notice\" hidden></p>\n<section id=\"view-photos\" class=\"panel\"><div class=\"pagehead\"><div><h2>Galería de fotografías</h2><p class=\"muted small\">Edita las imágenes publicadas o revisa nuevas aportaciones.</p></div><div class=\"row\"><button id=\"add-photo\">+ Añadir foto</button><button id=\"refresh\" class=\"secondary\">Actualizar</button></div></div><label>Filtrar por ruta<select id=\"filter\"><option value=\"\">Todas las rutas</option></select></label><div class=\"tabs\"><button class=\"secondary active\" data-photo-tab=\"approved\">Publicadas</button><button class=\"secondary\" data-photo-tab=\"pending\">Pendientes</button><button class=\"secondary\" data-photo-tab=\"legacy\">Álbum original</button><button class=\"secondary\" data-photo-tab=\"trash\">Papelera</button></div><div id=\"photos\" class=\"photos\"></div><div class=\"pagination\"><button id=\"prev\" class=\"secondary\">← Anterior</button><span id=\"pagenum\"></span><button id=\"next\" class=\"secondary\">Siguiente →</button></div></section>\n<section id=\"view-routes\" hidden><div class=\"grid\"><section class=\"panel\"><h2>Crear o editar ruta</h2><form id=\"route-form\"><label>Elegir ruta<select id=\"known\"><option value=\"\">Nueva ruta</option></select></label><label>Fecha<input id=\"date\" type=\"date\" required></label><label>Nombre<input id=\"title\" maxlength=\"100\" required></label><label>Recorrido y descripción<textarea id=\"summary\" maxlength=\"500\" rows=\"4\"></textarea></label><label class=\"check\"><input id=\"published\" type=\"checkbox\" checked> Publicar ficha (para rutas sin fotos)</label><label>Duración del nuevo código<select id=\"days\"><option value=\"1\">24 horas</option><option value=\"3\">3 días</option><option value=\"7\">7 días</option></select></label><div class=\"row\"><button type=\"submit\" value=\"save\">Guardar ruta</button><button type=\"submit\" value=\"code\" class=\"secondary\">Guardar y generar código</button></div></form><p class=\"muted small\">Guardar una ruta no cambia su código. Generar otro código invalida el anterior. Archivar oculta la ruta y sus fotos de la web.</p></section><section class=\"panel\"><h2>Rutas y acceso de miembros</h2><div id=\"route-list\" class=\"list\"></div></section></div></section>\n<section id=\"view-content\" hidden><div class=\"grid\"><section class=\"panel\"><h2>Próximos eventos</h2><form id=\"event-form\"><input type=\"hidden\" id=\"event-id\"><label>Fecha<input type=\"date\" id=\"event-date\" required></label><label>Nombre del evento<input id=\"event-title\" maxlength=\"100\" required></label><label>Información<textarea id=\"event-details\" rows=\"4\" maxlength=\"600\" required></textarea></label><label class=\"check\"><input type=\"checkbox\" id=\"event-active\" checked> Publicar evento</label><div class=\"row\"><button>Guardar evento</button><button id=\"new-event\" type=\"button\" class=\"secondary\">Nuevo</button></div></form><div id=\"event-list\" class=\"list content-list\"></div></section><section class=\"panel\"><h2>Comunicado emergente y banner</h2><form id=\"notice-form\"><label class=\"check\"><input type=\"checkbox\" id=\"notice-enabled\"> Mostrar aviso durante las fechas elegidas</label><label>Desde<input type=\"date\" id=\"notice-start\" required></label><label>Hasta (inclusive)<input type=\"date\" id=\"notice-end\" required></label><label>Texto del banner<input id=\"notice-banner\" maxlength=\"65\" required></label><label>Título del comunicado<input id=\"notice-title\" maxlength=\"100\" required></label><label>Mensaje<textarea id=\"notice-body\" rows=\"8\" maxlength=\"1200\" required></textarea></label><button>Guardar aviso</button></form><p class=\"muted small\">El aviso se abre al entrar en la web y se puede volver a abrir desde el banner.</p></section></div></section>\n<dialog id=\"photo-editor\" class=\"editor\"><form id=\"photo-form\"><div class=\"pagehead\"><h2 id=\"editor-title\">Editar fotografía</h2><button type=\"button\" class=\"secondary\" id=\"editor-close\" aria-label=\"Cerrar\">×</button></div><div class=\"editor-preview\"><img id=\"editor-image\" alt=\"Vista previa\"></div><div class=\"row rotate\"><button type=\"button\" class=\"secondary\" id=\"rotate-left\">↶ Girar</button><button type=\"button\" class=\"secondary\" id=\"rotate-right\">Girar ↷</button></div><label>Imagen nueva (opcional al editar)<input type=\"file\" id=\"photo-file\" accept=\"image/*\"></label><label>Ruta<select id=\"photo-date\" required></select></label><label>Pie de foto<textarea id=\"photo-caption\" maxlength=\"300\" rows=\"2\"></textarea></label><label>Texto alternativo (describe la imagen)<input id=\"photo-alt\" maxlength=\"180\"></label><p class=\"muted small\" id=\"editor-help\">Al sustituir o girar una imagen se optimiza para la web.</p><p id=\"editor-status\" role=\"status\" class=\"notice\" hidden></p><div class=\"row\"><button id=\"photo-submit\">Guardar cambios</button><button type=\"button\" id=\"photo-cancel\" class=\"secondary\">Cancelar</button></div></form></dialog>",'/admin-panel.js');
 async function bytes(req,max){const len=Number(req.headers.get("content-length"));if(len>max)throw new Error("too large");const reader=req.body?.getReader();if(!reader)return new Uint8Array();let chunks=[],size=0;try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();throw new Error("too large");}chunks.push(value);}}finally{reader.releaseLock();}const result=new Uint8Array(size);let offset=0;for(const c of chunks){result.set(c,offset);offset+=c.length;}return result;}
 async function smallJSON(req){return JSON.parse(new TextDecoder().decode(await bytes(req,8192)));}
 function codeFrom(v){return typeof v==='string'?v.toUpperCase().replace(/[\s-]/g,'').slice(0,64):'';}
-async function activeRoute(env,v){const code=codeFrom(v);if(!/^[A-F0-9]{16}$/.test(code))return null;return env.DB.prepare("SELECT date,title FROM routes WHERE code=? AND expires>?").bind(code,now()).first();}
+async function activeRoute(env,v){const code=codeFrom(v);if(!/^[A-F0-9]{16}$/.test(code))return null;return env.DB.prepare("SELECT r.date,r.title FROM routes r LEFT JOIN route_visibility v ON r.date=v.date WHERE r.code=? AND r.expires>? AND COALESCE(v.hidden,0)=0").bind(code,now()).first();}
 function imageResponse(row){return new Response(new Uint8Array(row.data),{headers:{...headers,"Content-Type":"image/jpeg","Content-Disposition":"inline"}});}
+
+async function allRoutes(env){
+ const stored=(await env.DB.prepare("SELECT r.date,r.title,r.summary,r.code,r.expires,r.published,COALESCE(v.hidden,0) AS hidden,(SELECT count(*) FROM photos p LEFT JOIN photo_details d ON p.id=d.id WHERE p.route_date=r.date AND p.status='pending' AND COALESCE(d.trashed,0)=0) AS pending,(SELECT count(*) FROM photos p LEFT JOIN photo_details d ON p.id=d.id WHERE p.route_date=r.date AND p.status='approved' AND COALESCE(d.trashed,0)=0) AS approved FROM routes r LEFT JOIN route_visibility v ON v.date=r.date ORDER BY r.date DESC").all()).results;
+ const byDate=new Map(LEGACY_ROUTES.map(r=>[r.date,{...r,code:"",expires:0,published:0,pending:0,approved:0,hidden:0,legacy:true}]));
+ for(const r of stored){const old=byDate.get(r.date);byDate.set(r.date,{...old,...r,summary:r.summary??old?.summary??"",legacy:!!old});}
+ return [...byDate.values()].sort((a,b)=>b.date.localeCompare(a.date));
+}
+async function ensureRoute(env,date){
+ const existing=await env.DB.prepare("SELECT date FROM routes WHERE date=?").bind(date).first();
+ if(existing)return true;
+ const r=LEGACY_ROUTES.find(x=>x.date===date);
+ if(!r)return false;
+ await env.DB.prepare("INSERT OR IGNORE INTO routes(date,title,summary,code,expires,published) VALUES(?,?,?,?,0,0)").bind(date,r.title,r.summary,rand(8).toUpperCase()).run();return true;
+}
+async function routeHidden(env,date){return (await env.DB.prepare("SELECT hidden FROM route_visibility WHERE date=?").bind(date).first())?.hidden===1;}
+async function legacyList(env){
+ const edits=(await env.DB.prepare("SELECT id,route_date,caption,alt,hidden,replacement IS NOT NULL AS replaced FROM legacy_edits").all()).results;
+ const map=new Map(edits.map(e=>[e.id,e]));
+ return LEGACY_PHOTOS.map(p=>{const e=map.get(p.id);return {...p,route_date:e?.route_date||p.date,caption:e?.caption||"",alt:e?.alt||p.alt,hidden:e?.hidden||0,replaced:e?.replaced||0};});
+}
+async function adminImageJSON(req){
+ const o=JSON.parse(new TextDecoder().decode(await bytes(req,900000)));
+ let b=null;
+ if(o.image!=null){
+   if(typeof o.image!=="string"||o.image.length>800000)throw Error("bad image");
+   b=Uint8Array.from(atob(o.image),c=>c.charCodeAt(0));
+   if(b.length>MAX_BYTES||b.length<32||b[0]!==255||b[1]!==216||b[2]!==255||b[b.length-2]!==255||b[b.length-1]!==217)throw Error("bad image");
+ }
+ return {o,b};
+}
+async function adminSavePhoto(req,env){
+ let o,b;try{({o,b}=await adminImageJSON(req));}catch{return error("Imagen o datos no válidos.",400);}
+ const date=o.route_date,caption=trim(o.caption,300),alt=trim(o.alt,180);
+ if(!dateOK(date)||!await ensureRoute(env,date))return error("Selecciona una ruta existente.");
+ if(o.id==="new"){
+   if(!b)return error("Selecciona una fotografía.");
+   const id=rand(16);
+   try{await env.DB.batch([env.DB.prepare("INSERT INTO photos VALUES(?,?,?,'pending',?,?)").bind(id,date,"Administración",b.buffer,now()),env.DB.prepare("INSERT INTO photo_details(id,caption,alt) VALUES(?,?,?)").bind(id,caption,alt)]);}catch(e){if(String(e).includes("photo quota"))return error("Álbum o almacenamiento lleno.",409);throw e;}
+   return json({ok:true,id});
+ }
+ if(/^old-\d{2}$/.test(o.id||"")){
+   const p=LEGACY_PHOTOS.find(x=>x.id===o.id);if(!p)return error("Fotografía no encontrada.",404);
+   await env.DB.prepare("INSERT INTO legacy_edits(id,route_date,caption,alt,hidden,replacement) VALUES(?,?,?,?,0,?) ON CONFLICT(id) DO UPDATE SET route_date=excluded.route_date,caption=excluded.caption,alt=excluded.alt,replacement=COALESCE(excluded.replacement,legacy_edits.replacement)").bind(p.id,date,caption,alt,b?b.buffer:null).run();
+   return json({ok:true});
+ }
+ if(!/^[a-f0-9]{32}$/.test(o.id||""))return error("Fotografía no encontrada.",404);
+ const p=await env.DB.prepare("SELECT id FROM photos WHERE id=?").bind(o.id).first();if(!p)return error("Fotografía no encontrada.",404);
+ try{await env.DB.batch([env.DB.prepare("UPDATE photos SET route_date=?,data=COALESCE(?,data) WHERE id=?").bind(date,b?b.buffer:null,o.id),env.DB.prepare("INSERT INTO photo_details(id,caption,alt) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET caption=excluded.caption,alt=excluded.alt").bind(o.id,caption,alt)]);}catch(e){if(String(e).includes("photo quota"))return error("La ruta de destino está llena.",409);throw e;}
+ return json({ok:true});
+}
+async function adminExtra(req,env,u,p,m){
+ if(m==="POST"&&p==="/api/admin/route-save"){
+   const o=await smallJSON(req),date=o.date,title=trim(o.title,100),summary=trim(o.summary,500);
+   if(!dateOK(date)||!title)return error("Introduce fecha y nombre válidos.");
+   await env.DB.prepare("INSERT INTO routes(date,title,summary,code,expires,published) VALUES(?,?,?,?,0,?) ON CONFLICT(date) DO UPDATE SET title=excluded.title,summary=excluded.summary,published=excluded.published").bind(date,title,summary,rand(8).toUpperCase(),o.published===true?1:0).run();
+   return json({ok:true});
+ }
+ if(m==="POST"&&p==="/api/admin/route-visibility"){
+   const o=await smallJSON(req);if(!dateOK(o.date)||!await ensureRoute(env,o.date))return error("Ruta no encontrada.");
+   const hidden=o.hidden===true?1:0;
+   await env.DB.batch([env.DB.prepare("INSERT INTO route_visibility(date,hidden) VALUES(?,?) ON CONFLICT(date) DO UPDATE SET hidden=excluded.hidden").bind(o.date,hidden),env.DB.prepare("UPDATE routes SET expires=CASE WHEN ?=1 THEN 0 ELSE expires END WHERE date=?").bind(hidden,o.date)]);
+   return json({ok:true});
+ }
+ if(m==="GET"&&p==="/api/admin/legacy")return json({photos:await legacyList(env)});
+ if(m==="GET"&&p.startsWith("/api/admin/legacy-photo/")){
+   const id=p.split("/").pop(),old=LEGACY_PHOTOS.find(x=>x.id===id);if(!old)return error("Foto no encontrada.",404);
+   const row=await env.DB.prepare("SELECT replacement AS data FROM legacy_edits WHERE id=? AND replacement IS NOT NULL").bind(id).first();
+   if(row)return imageResponse(row);
+   const url=new URL(old.path,u.origin);const asset=await env.ASSETS.fetch(new Request(url,req));return new Response(asset.body,{status:asset.status,headers:{...headers,"Content-Type":asset.headers.get("Content-Type")||"image/webp"}});
+ }
+ if(m==="POST"&&p==="/api/admin/legacy-visibility"){
+   const o=await smallJSON(req),old=LEGACY_PHOTOS.find(x=>x.id===o.id);if(!old)return error("Foto no encontrada.",404);
+   await env.DB.prepare("INSERT INTO legacy_edits(id,route_date,alt,hidden) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET hidden=excluded.hidden").bind(old.id,old.date,old.alt,o.hidden===true?1:0).run();return json({ok:true});
+ }
+ if(m==="POST"&&p==="/api/admin/photo-save")return adminSavePhoto(req,env);
+ if(m==="GET"&&p==="/api/admin/content"){
+   const events=(await env.DB.prepare("SELECT * FROM site_events ORDER BY date DESC").all()).results;
+   const notice=await env.DB.prepare("SELECT * FROM site_notice WHERE id=1").first();
+   return json({events,notice});
+ }
+ if(m==="POST"&&p==="/api/admin/event-save"){
+   const o=await smallJSON(req),title=trim(o.title,100),date=o.date,details=trim(o.details,600);if(!title||!dateOK(date)||!details)return error("Introduce el nombre, fecha y detalles.");
+   const id=/^[a-f0-9]{32}$/.test(o.id||"")?o.id:rand(16);
+   await env.DB.prepare("INSERT INTO site_events(id,date,title,details,active) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET date=excluded.date,title=excluded.title,details=excluded.details,active=excluded.active").bind(id,date,title,details,o.active===true?1:0).run();
+   return json({ok:true});
+ }
+ if(m==="POST"&&p==="/api/admin/event-visibility"){
+   const o=await smallJSON(req);if(!/^[a-f0-9]{32}$/.test(o.id||""))return error("Evento no válido.");
+   await env.DB.prepare("UPDATE site_events SET active=? WHERE id=?").bind(o.active===true?1:0,o.id).run();return json({ok:true});
+ }
+ if(m==="POST"&&p==="/api/admin/notice-save"){
+   const o=await smallJSON(req),start=o.start,end=o.end,banner=trim(o.banner,65),title=trim(o.title,100),body=trim(o.body,1200);
+   if(!dateOK(start)||!dateOK(end)||start>end||!banner||!title||!body)return error("Revisa las fechas y el texto del aviso.");
+   await env.DB.prepare("INSERT INTO site_notice VALUES(1,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled,start=excluded.start,end=excluded.end,banner=excluded.banner,title=excluded.title,body=excluded.body,updated=excluded.updated").bind(o.enabled===true?1:0,start,end,banner,title,body,now()).run();return json({ok:true});
+ }
+ return null;
+}
+async function publicGallery(env){
+ const routes=(await env.DB.prepare("SELECT r.date,r.title,r.summary,r.published,COALESCE(v.hidden,0) AS hidden FROM routes r LEFT JOIN route_visibility v ON r.date=v.date WHERE r.published=1 OR COALESCE(v.hidden,0)=1 OR EXISTS(SELECT 1 FROM route_visibility v2 WHERE v2.date=r.date AND v2.hidden=0 AND r.published=1) OR EXISTS(SELECT 1 FROM photos p LEFT JOIN photo_details d ON p.id=d.id WHERE p.route_date=r.date AND p.status='approved' AND COALESCE(d.trashed,0)=0) OR EXISTS(SELECT 1 FROM legacy_edits e WHERE e.route_date=r.date AND e.hidden=0) ORDER BY r.date DESC").all()).results;
+ const photos=(await env.DB.prepare("SELECT p.id,p.route_date,COALESCE(d.caption,'') AS caption,COALESCE(d.alt,'') AS alt FROM photos p LEFT JOIN photo_details d ON p.id=d.id LEFT JOIN route_visibility v ON p.route_date=v.date WHERE p.status='approved' AND COALESCE(d.trashed,0)=0 AND COALESCE(v.hidden,0)=0 ORDER BY p.created DESC").all()).results;
+ const edits=(await env.DB.prepare("SELECT id,route_date,caption,alt,hidden,replacement IS NOT NULL AS replaced FROM legacy_edits").all()).results;
+ const legacy=edits.flatMap(e=>{const p=LEGACY_PHOTOS.find(x=>x.id===e.id);return p?[{...p,...e,alt:e.alt||p.alt}]:[];});
+ const events=(await env.DB.prepare("SELECT id,date,title,details FROM site_events WHERE active=1 ORDER BY date ASC").all()).results;
+ const notice=await env.DB.prepare("SELECT enabled,start,end,banner,title,body,updated FROM site_notice WHERE id=1").first();
+ return json({routes,photos,legacy,events,notice});
+}
+async function publicLegacy(req,env,u,p){
+ let decoded;try{decoded=decodeURIComponent(p);}catch{return error("Foto no encontrada.",404);}
+ const old=LEGACY_PHOTOS.find(x=>x.path===decoded);
+ if(!old)return env.ASSETS.fetch(req);
+ await setup(env);
+ const edit=await env.DB.prepare("SELECT route_date,hidden,replacement AS data FROM legacy_edits WHERE id=?").bind(old.id).first();
+ if(edit?.hidden||await routeHidden(env,edit?.route_date||old.date))return error("Foto no disponible.",404);
+ if(edit?.data)return imageResponse(edit);
+ return env.ASSETS.fetch(req);
+}
+
 async function handle(req,env){
  const u=new URL(req.url),p=u.pathname,m=req.method;
+ if(p.startsWith("/assets/rutas/"))return publicLegacy(req,env,u,p);
  if(!p.startsWith("/api/")&&!p.startsWith("/admin")&&p!=="/admin-panel.js")return env.ASSETS.fetch(req);
  if(p==="/admin-panel.js")return env.ASSETS.fetch(req);
  if(!env.DB)return p.startsWith("/admin")?page(shell("En configuración",'<section class="panel"><h1>Panel en configuración</h1><p>El almacenamiento todavía no está conectado.</p></section>'),503):error("Servicio todavía no disponible.",503);
@@ -59,12 +188,8 @@ async function handle(req,env){
    return redirect("/admin",sessionCookie(token,28800));
  }
  if(p==="/admin/logout"&&m==="POST"){const t=cookie(req);if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(hex(await hash(t))).run();return redirect("/admin",sessionCookie("",0));}
- if(p==="/api/gallery"&&m==="GET"){
-   const routes=(await env.DB.prepare("SELECT date,title,summary,published FROM routes WHERE published=1 OR EXISTS(SELECT 1 FROM photos WHERE photos.route_date=routes.date AND status='approved') ORDER BY date DESC").all()).results;
-   const photos=(await env.DB.prepare("SELECT id,route_date FROM photos WHERE status='approved' ORDER BY created DESC").all()).results;
-   return json({routes,photos});
- }
- if(p.startsWith("/api/photo/")&&m==="GET"){const id=p.split("/").pop();if(!/^[a-f0-9]{32}$/.test(id))return error("Foto no encontrada.",404);const row=await env.DB.prepare("SELECT data FROM photos WHERE id=? AND status='approved'").bind(id).first();return row?imageResponse(row):error("Foto no encontrada.",404);}
+ if(p==="/api/gallery"&&m==="GET")return publicGallery(env);
+ if(p.startsWith("/api/photo/")&&m==="GET"){const id=p.split("/").pop();if(!/^[a-f0-9]{32}$/.test(id))return error("Foto no encontrada.",404);const row=await env.DB.prepare("SELECT p.data FROM photos p LEFT JOIN photo_details d ON p.id=d.id LEFT JOIN route_visibility v ON p.route_date=v.date WHERE p.id=? AND p.status='approved' AND COALESCE(d.trashed,0)=0 AND COALESCE(v.hidden,0)=0").bind(id).first();return row?imageResponse(row):error("Foto no encontrada.",404);}
  if(p==="/api/route"&&m==="POST"){
    if(!configured(env))return error("El envío aún no está activo.",503);
    if(!await limit(req,env,"code",30))return error("Demasiados intentos. Vuelve en 15 minutos.",429);
@@ -85,27 +210,31 @@ async function handle(req,env){
  }
  if(p.startsWith("/api/admin/")){
    if(!await auth(req,env))return error("Inicia sesión para continuar.",401);
-   if(m==="GET"&&p==="/api/admin/routes"){const routes=(await env.DB.prepare("SELECT date,title,summary,code,expires,published,(SELECT count(*) FROM photos WHERE route_date=routes.date AND status='pending') AS pending,(SELECT count(*) FROM photos WHERE route_date=routes.date AND status='approved') AS approved FROM routes ORDER BY date DESC").all()).results;return json({routes});}
+   const extra=await adminExtra(req,env,u,p,m);if(extra)return extra;
+   if(m==="GET"&&p==="/api/admin/routes")return json({routes:await allRoutes(env)});
    if(m==="POST"&&p==="/api/admin/routes"){
      const o=await smallJSON(req),date=o.date,title=trim(o.title,100),summary=trim(o.summary,500),days=Number(o.days);
      if(!dateOK(date)||!title||![1,3,7].includes(days))return error("Introduce fecha, nombre y duración válidos.");
+     if(await routeHidden(env,date))return error("Restaura la ruta antes de generar un código.");
      const code=rand(8).toUpperCase(),expires=now()+days*86400000;
      await env.DB.prepare("INSERT INTO routes(date,title,summary,code,expires,published) VALUES(?,?,?,?,?,?) ON CONFLICT(date) DO UPDATE SET title=excluded.title,summary=excluded.summary,code=excluded.code,expires=excluded.expires,published=excluded.published").bind(date,title,summary,code,expires,o.published===true?1:0).run();
      return json({code,expires});
    }
    if(m==="POST"&&p==="/api/admin/revoke"){const o=await smallJSON(req);if(!dateOK(o.date))return error("Fecha inválida.");await env.DB.prepare("UPDATE routes SET expires=0 WHERE date=?").bind(o.date).run();return json({ok:true});}
    if(m==="GET"&&p==="/api/admin/photos"){
-     const status=u.searchParams.get("status")==="approved"?"approved":"pending",date=u.searchParams.get("date")||"",offset=Math.max(0,Math.min(500,Number(u.searchParams.get("offset"))||0));
+     const requested=u.searchParams.get("status"),status=requested==="approved"?"approved":"pending",trash=requested==="trash"?1:0,date=u.searchParams.get("date")||"",offset=Math.max(0,Math.min(500,Number(u.searchParams.get("offset"))||0));
      if(date&&!dateOK(date))return error("Fecha inválida.");
-     const photos=(await env.DB.prepare("SELECT id,route_date,author,status,created FROM photos WHERE status=? AND (?='' OR route_date=?) ORDER BY created DESC LIMIT 25 OFFSET ?").bind(status,date,date,offset).all()).results;
+     const photos=(await env.DB.prepare("SELECT p.id,p.route_date,p.author,p.status,p.created,COALESCE(d.caption,'') AS caption,COALESCE(d.alt,'') AS alt FROM photos p LEFT JOIN photo_details d ON p.id=d.id WHERE COALESCE(d.trashed,0)=? AND (p.status=? OR ?=1) AND (?='' OR p.route_date=?) ORDER BY p.created DESC LIMIT 25 OFFSET ?").bind(trash,status,trash,date,date,offset).all()).results;
      return json({photos:photos.slice(0,24),more:photos.length>24});
    }
    if(m==="GET"&&p.startsWith("/api/admin/photo/")){const id=p.split("/").pop();if(!/^[a-f0-9]{32}$/.test(id))return error("Foto no encontrada.",404);const row=await env.DB.prepare("SELECT data FROM photos WHERE id=?").bind(id).first();return row?imageResponse(row):error("Foto no encontrada.",404);}
    if(m==="POST"&&p==="/api/admin/moderate"){
-     const o=await smallJSON(req);if(!/^[a-f0-9]{32}$/.test(o.id||"")||!["approve","delete","unpublish"].includes(o.action))return error("Acción inválida.");
-     if(o.action==="approve")await env.DB.prepare("UPDATE photos SET status='approved' WHERE id=?").bind(o.id).run();
+     const o=await smallJSON(req);if(!/^[a-f0-9]{32}$/.test(o.id||"")||!["approve","delete","unpublish","restore","purge"].includes(o.action))return error("Acción inválida.");
+     if(o.action==="approve")await env.DB.prepare("UPDATE photos SET status='approved' WHERE id=? AND NOT EXISTS(SELECT 1 FROM photo_details d WHERE d.id=photos.id AND d.trashed=1)").bind(o.id).run();
      if(o.action==="unpublish")await env.DB.prepare("UPDATE photos SET status='pending' WHERE id=?").bind(o.id).run();
-     if(o.action==="delete")await env.DB.prepare("DELETE FROM photos WHERE id=?").bind(o.id).run();
+     if(o.action==="delete")await env.DB.prepare("INSERT INTO photo_details(id,trashed) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET trashed=1").bind(o.id).run();
+     if(o.action==="restore")await env.DB.batch([env.DB.prepare("UPDATE photos SET status='pending' WHERE id=?").bind(o.id),env.DB.prepare("UPDATE photo_details SET trashed=0 WHERE id=?").bind(o.id)]);
+     if(o.action==="purge")await env.DB.prepare("DELETE FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM photo_details d WHERE d.id=photos.id AND d.trashed=1)").bind(o.id).run();
      return json({ok:true});
    }
  }

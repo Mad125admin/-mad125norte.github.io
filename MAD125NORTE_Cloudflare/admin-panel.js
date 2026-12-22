@@ -1,56 +1,65 @@
+'use strict';
 const $=id=>document.getElementById(id);
-const known=[
-["2026-04-26","Puerto de la Morcuera"],["2026-05-01","Cruz Verde"],["2026-05-17","Robledo de Chavela"],["2026-05-23","El Atazar y Pontón de la Oliva"],["2026-06-21","La Morcuera y Rascafría"],["2026-07-18","Cruz Verde y mirador de Ángel Nieto"],["2026-08-09","La Morcuera, Navacerrada y La Pedriza"],["2026-08-23","El Atazar, Canencia y Miraflores"]];
-let routes=[],mode="pending",offset=0;
-const option=(value,label)=>Object.assign(document.createElement("option"),{value,textContent:label});
-const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cls)a.className=cls;return a;};
-const btn=(label,fn,cls="secondary")=>{const a=el("button",label,cls);a.type="button";a.addEventListener("click",async()=>{a.disabled=true;try{await fn();}catch(e){tell(e.message);}finally{a.disabled=false;}});return a;};
-const tell=m=>{$("status").textContent=m;$("status").hidden=!m;};
-const fmtDate=d=>new Date(d+"T12:00:00").toLocaleDateString("es-ES");
-const fmtTime=d=>new Date(d).toLocaleString("es-ES",{timeZone:"Europe/Madrid"});
-const groupCode=c=>c.match(/.{1,4}/g).join("-");
-async function api(url,body){const r=await fetch(url,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.status===401){location.href="/admin";throw Error("Sesión caducada.");}const j=await r.json();if(!r.ok)throw Error(j.error||"Error inesperado");return j;}
-function selectRoute(date){const r=routes.find(x=>x.date===date);const k=known.find(x=>x[0]===date);$("date").value=date;$("title").value=r?.title||k?.[1]||"";$("summary").value=r?.summary||"";$("published").checked=!!r?.published;}
+const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+const btn=(label,action,cls='secondary')=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',()=>busy(b,action));return b};
+let routes=[],legacy=[],tab='approved',offset=0,more=false,editing=null,rotation=0,selectedURL='',photoVersion=0,view='photos';
+const dateText=d=>d?new Date(d+'T12:00:00').toLocaleDateString('es-ES'):'';
+const status=(msg,err=false,box=$('status'))=>{box.hidden=!msg;box.textContent=msg;box.classList.toggle('error',err)};
+async function api(path,body){const r=await fetch('/api/admin/'+path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.status===401){location.assign('/admin');throw Error('Sesión caducada.');}let data;try{data=await r.json()}catch{throw Error('Respuesta inesperada del servidor.')}if(!r.ok)throw Error(data.error||data.message||'No se pudo completar la operación.');return data}
+async function busy(b,fn){if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){status(e.message,true)}finally{b.disabled=false}}
+const showView=name=>{view=name;for(const x of document.querySelectorAll('[data-view]'))x.classList.toggle('active',x.dataset.view===name);for(const n of ['photos','routes','content'])$('view-'+n).hidden=n!==name};
+document.querySelectorAll('[data-view]').forEach(x=>x.onclick=()=>showView(x.dataset.view));
+function options(select,first,selection){select.replaceChildren();if(first!==null)select.add(new Option(first,''));for(const r of routes)select.add(new Option(dateText(r.date)+' · '+r.title+(r.hidden?' (archivada)':''),r.date));if([...select.options].some(o=>o.value===selection))select.value=selection}
+const codeFormat=c=>c.match(/.{1,4}/g).join('-');
+function fillRoute(r){$('known').value=r?.date||'';$('date').value=r?.date||'';$('date').readOnly=!!r;$('title').value=r?.title||'';$('summary').value=r?.summary||'';$('published').checked=r?!!(r.published||r.legacy):true}
+$('known').onchange=()=>fillRoute(routes.find(r=>r.date===$('known').value));
+async function copyText(s){try{await navigator.clipboard.writeText(s);status('Código copiado para WhatsApp.')}catch{status('Copia este código: '+s)}}
+async function changeRoute(path,body,msg){await api(path,body);await refresh();status(msg)}
 function renderRoutes(){
- $("routes-count").textContent=routes.length;
- $("pending-count").textContent=routes.reduce((a,r)=>a+r.pending,0);
- $("approved-count").textContent=routes.reduce((a,r)=>a+r.approved,0);
- const prev=$("filter").value;const selected=$("known").value;
- $("known").replaceChildren(option("","Nueva ruta / elegir fecha"));
- const map=new Map(known);routes.forEach(r=>map.set(r.date,r.title));
- [...map].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([d,t])=>$("known").append(option(d,fmtDate(d)+" · "+t)));
- $("known").value=selected;
- $("filter").replaceChildren(option("","Todas las rutas"),...routes.map(r=>option(r.date,fmtDate(r.date)+" · "+r.title)));
- $("filter").value=prev;
- const out=$("route-list");out.replaceChildren();
- if(!routes.length)out.append(el("p","Aún no has generado ningún código. Selecciona una ruta o crea un álbum.","muted"));
- for(const r of routes){const open=r.expires>Date.now(),box=el("article",null,"route");
- box.append(el("h3",fmtDate(r.date)+" · "+r.title),el("p",(open?"Activo hasta "+fmtTime(r.expires):"Código cerrado")+" · "+r.pending+" pendientes · "+r.approved+" publicadas","muted small"));
- if(open)box.append(el("div",groupCode(r.code),"code"));
- const row=el("div",null,"row");
- if(open)row.append(btn("Copiar WhatsApp",async()=>{const text="🏍️ MAD125NORTE | Fotos de la ruta\n"+r.title+" · "+fmtDate(r.date)+"\n\nComparte tus fotos en "+location.origin+"/subir-fotos.html\nCódigo: "+groupCode(r.code)+"\nDisponible hasta "+fmtTime(r.expires)+". Las fotos se publican tras la revisión de administración.";await navigator.clipboard.writeText(text);tell("Mensaje de WhatsApp copiado.");},""),btn("Cerrar código",async()=>{await api("/api/admin/revoke",{date:r.date});await refresh();tell("Código cerrado.");}));
- row.append(btn("Editar / renovar",()=>{selectRoute(r.date);$("known").value=r.date;$("route-form").scrollIntoView({behavior:"smooth"});}),btn("Ver fotos",async()=>{$("filter").value=r.date;offset=0;await renderPhotos();$("photos").scrollIntoView({behavior:"smooth"});}));
- box.append(row);out.append(box);}
+ const selected=$('known').value,filter=$('filter').value;
+ options($('known'),'Nueva ruta',selected);options($('filter'),'Todas las rutas',filter);
+ $('routes-count').textContent=routes.filter(r=>!r.hidden).length;
+ $('pending-count').textContent=routes.reduce((a,r)=>a+Number(r.pending),0);
+ $('approved-count').textContent=routes.reduce((a,r)=>a+(r.hidden?0:Number(r.approved)),0)+legacy.filter(p=>!p.hidden&&!routes.find(r=>r.date===p.route_date)?.hidden).length;
+ const holder=$('route-list');holder.replaceChildren();
+ for(const r of routes){let card=el('div','','route');card.append(el('h3',dateText(r.date)+' · '+r.title),el('p',(r.hidden?'Archivada · ':'')+r.pending+' pendientes · '+(Number(r.approved)+legacy.filter(p=>p.route_date===r.date&&!p.hidden).length)+' fotos','muted small'));
+ const row=el('div','','row');row.append(btn('Editar',()=>{fillRoute(r);$('route-form').scrollIntoView({block:'start',behavior:'smooth'})}));
+ if(r.expires>Date.now()&&r.code&&!r.hidden){const formatted=codeFormat(r.code);card.append(el('div',formatted,'code'),el('p','Caduca: '+new Date(r.expires).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}),'muted small'));row.append(btn('Copiar invitación',()=>copyText('🏍️ Sube tus fotos de la ruta '+dateText(r.date)+' · '+r.title+'\n'+location.origin+'/subir-fotos.html\nCódigo: '+formatted)),btn('Cerrar código',()=>changeRoute('revoke',{date:r.date},'Código desactivado.')))}
+ else card.append(el('p','Sin código activo','muted small'));
+ if(!r.hidden)row.append(btn('Generar código',async()=>{if(r.expires>Date.now()&&!confirm('¿Renovar el código? El anterior dejará de funcionar.'))return;await api('routes',{date:r.date,title:r.title,summary:r.summary,days:Number($('days').value),published:!!(r.published||r.legacy)});await refresh();status('Código generado. Puedes copiarlo para WhatsApp.')}));
+ row.append(btn(r.hidden?'Restaurar ruta':'Archivar ruta',async()=>{if(!r.hidden&&!confirm('¿Ocultar esta ruta y sus fotos de la web? Puedes restaurarla después.'))return;await changeRoute('route-visibility',{date:r.date,hidden:!r.hidden},r.hidden?'Ruta restaurada.':'Ruta archivada.');},r.hidden?'secondary':'danger'));
+ card.append(row);holder.append(card)}
 }
-async function renderPhotos(){
- const q=new URLSearchParams({status:mode,date:$("filter").value,offset:String(offset)});const {photos,more}=await api("/api/admin/photos?"+q);const out=$("photos");out.replaceChildren();
- if(!photos.length)out.append(el("p",mode==="pending"?"No hay fotos pendientes de revisión.":"No hay fotos publicadas para este filtro.","muted"));
- for(const p of photos){const card=el("article",null,"photo"),a=el("a");a.href="/api/admin/photo/"+p.id;a.target="_blank";a.rel="noopener noreferrer";const img=el("img");img.loading="lazy";img.alt="Fotografía de "+p.author;img.src=a.href;a.append(img);
- const body=el("div",null,"body");body.append(el("p",p.author),el("p",fmtDate(p.route_date)+" · "+fmtTime(p.created),"muted small"));
- const row=el("div",null,"row");
- if(mode==="pending")row.append(btn("Aprobar",()=>moderate(p.id,"approve"),""));
- else row.append(btn("Retirar",()=>moderate(p.id,"unpublish"),"secondary"));
- row.append(btn(mode==="pending"?"Rechazar":"Eliminar",async()=>{if(confirm("¿Eliminar definitivamente esta fotografía de la base de datos?"))await moderate(p.id,"delete");},"danger"));
- body.append(row);card.append(a,body);out.append(card);}
- $("prev").disabled=offset===0;$("next").disabled=!more;$("pagenum").textContent="Página "+(Math.floor(offset/24)+1);
+function photoURL(p){return '/api/admin/'+(p.id.startsWith('old-')?'legacy-photo/':'photo/')+p.id+'?v='+photoVersion}
+const mutatePhoto=async(path,body,msg)=>{await api(path,body);photoVersion++;await refresh();status(msg)};
+function photoCard(p){
+ const isOld=p.id.startsWith('old-'),trash=tab==='trash',hidden=!!p.hidden;
+ const card=el('article','','photo');const img=el('img');img.src=photoURL(p);img.alt=p.alt||'Fotografía de la ruta';img.loading='lazy';img.addEventListener('click',()=>openEditor(p));const body=el('div','','body');body.append(el('strong',dateText(p.route_date)),el('p',routes.find(r=>r.date===p.route_date)?.title||'Ruta','small'),el('p',isOld?(hidden?'Oculta · álbum original':'Álbum original'):(p.author||'Administración'),'muted small'));
+ if(p.caption)body.append(el('p',p.caption,'small'));
+ const row=el('div','','row');
+ if(!trash)row.append(btn('Editar foto',()=>openEditor(p)));
+ if(isOld){row.append(btn(hidden?'Restaurar':'Ocultar',async()=>{if(!hidden&&!confirm('¿Ocultar esta foto de la galería pública?'))return;await mutatePhoto('legacy-visibility',{id:p.id,hidden:!hidden},hidden?'Foto restaurada.':'Foto oculta.');},hidden?'secondary':'danger'))}
+ else if(trash){row.append(btn('Restaurar',()=>mutatePhoto('moderate',{id:p.id,action:'restore'},'Foto devuelta a pendientes.')),btn('Eliminar definitivamente',async()=>{if(confirm('¿Eliminar esta fotografía de forma irreversible?'))await mutatePhoto('moderate',{id:p.id,action:'purge'},'Fotografía eliminada definitivamente.');},'danger'))}
+ else{row.append(btn(p.status==='approved'?'Despublicar':'Aprobar',()=>mutatePhoto('moderate',{id:p.id,action:p.status==='approved'?'unpublish':'approve'},p.status==='approved'?'Foto retirada de la web.':'Foto publicada.'),p.status==='approved'?'secondary':''),btn('Papelera',async()=>{if(confirm('¿Mover esta fotografía a la papelera? Dejará de aparecer en la web.'))await mutatePhoto('moderate',{id:p.id,action:'delete'},'Foto en la papelera. Puedes recuperarla.');},'danger'))}
+ body.append(row);card.append(img,body);return card
 }
-async function moderate(id,action){await api("/api/admin/moderate",{id,action});await refresh();tell(action==="approve"?"Foto aprobada y visible en la ruta correspondiente.":action==="unpublish"?"Foto retirada de la web. Sigue en pendientes.":"Foto eliminada.");}
-async function refresh(){routes=(await api("/api/admin/routes")).routes;renderRoutes();await renderPhotos();}
-$("known").addEventListener("change",()=>{if($("known").value)selectRoute($("known").value);});
-$("route-form").addEventListener("submit",async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const {code}=await api("/api/admin/routes",{date:$("date").value,title:$("title").value,summary:$("summary").value,days:Number($("days").value),published:$("published").checked});await refresh();tell("Código generado: "+groupCode(code)+". Usa Copiar WhatsApp para compartirlo.");}catch(e){tell(e.message);}finally{button.disabled=false;}});
-$("filter").addEventListener("change",()=>{offset=0;renderPhotos().catch(e=>tell(e.message));});
-function tab(s){mode=s;offset=0;$("pending-tab").classList.toggle("active",s==="pending");$("approved-tab").classList.toggle("active",s==="approved");renderPhotos().catch(e=>tell(e.message));}
-$("pending-tab").onclick=()=>tab("pending");$("approved-tab").onclick=()=>tab("approved");
-$("prev").onclick=()=>{offset=Math.max(0,offset-24);renderPhotos().catch(e=>tell(e.message));};$("next").onclick=()=>{offset+=24;renderPhotos().catch(e=>tell(e.message));};
-$("refresh").onclick=()=>refresh().catch(e=>tell(e.message));
-refresh().catch(e=>tell(e.message));
+let renderToken=0;
+async function renderPhotos(){const token=++renderToken,holder=$('photos'),date=$('filter').value;holder.replaceChildren(el('p','Cargando fotos…','muted'));let data;if(tab==='legacy'){data={photos:legacy.filter(p=>!date||p.route_date===date),more:false}}else{data=await api('photos?'+new URLSearchParams({status:tab,date,offset:String(offset)}))}if(token!==renderToken)return;more=data.more;holder.replaceChildren();if(!data.photos.length)holder.append(el('p',tab==='approved'?'No hay aportaciones aprobadas. Las fotos antiguas están en Álbum original.':'No hay fotografías en esta sección.','muted'));else for(const p of data.photos)holder.append(photoCard(p));$('prev').disabled=offset===0;$('next').disabled=!more;$('pagenum').textContent=tab==='legacy'?data.photos.length+' fotos':'Página '+(Math.floor(offset/24)+1);$('prev').hidden=$('next').hidden=tab==='legacy'}
+async function refresh(){const [r,l]=await Promise.all([api('routes'),api('legacy')]);routes=r.routes;legacy=l.photos;renderRoutes();await renderPhotos()}
+document.querySelectorAll('[data-photo-tab]').forEach(b=>b.onclick=()=>busy(b,async()=>{tab=b.dataset.photoTab;offset=0;document.querySelectorAll('[data-photo-tab]').forEach(x=>x.classList.toggle('active',x===b));await renderPhotos()}));
+$('filter').onchange=()=>{offset=0;renderPhotos().catch(e=>status(e.message,true))};$('prev').onclick=()=>busy($('prev'),async()=>{offset=Math.max(0,offset-24);await renderPhotos()});$('next').onclick=()=>busy($('next'),async()=>{if(more)offset+=24;await renderPhotos()});$('refresh').onclick=()=>busy($('refresh'),async()=>{await refresh();status('Panel actualizado.')});
+$('route-form').onsubmit=e=>{e.preventDefault();const b=e.submitter;busy(b,async()=>{const date=$('date').value,existing=routes.find(r=>r.date===date);if(!$('known').value&&existing&&!confirm('Ya existe una ruta en esta fecha. ¿Actualizarla?'))return;const generate=b.value==='code';if(generate&&existing?.expires>Date.now()&&!confirm('¿Renovar el código existente?'))return;const data={date,title:$('title').value,summary:$('summary').value,days:Number($('days').value),published:$('published').checked};await api(generate?'routes':'route-save',data);await refresh();fillRoute(routes.find(r=>r.date===date));status(generate?'Ruta guardada y código generado.':'Ruta guardada sin cambiar el código.')})};
+function clearURL(){if(selectedURL){URL.revokeObjectURL(selectedURL);selectedURL=''}}
+function openEditor(p){editing=p||{id:'new'};rotation=0;clearURL();$('photo-file').value='';$('editor-image').style.transform='none';$('editor-image').hidden=!p;if(p)$('editor-image').src=photoURL(p);else $('editor-image').removeAttribute('src');options($('photo-date'),'Seleccionar ruta',p?.route_date||$('filter').value||routes.find(r=>!r.hidden)?.date||'');$('photo-caption').value=p?.caption||'';$('photo-alt').value=p?.alt||'';$('editor-title').textContent=p?'Editar fotografía':'Añadir fotografía';$('photo-submit').textContent=p?'Guardar cambios':'Añadir a pendientes';status('',false,$('editor-status'));$('photo-editor').showModal()}
+$('add-photo').onclick=()=>openEditor(null);for(const id of ['editor-close','photo-cancel'])$(id).onclick=()=>$('photo-editor').close();$('photo-editor').addEventListener('close',clearURL);
+$('photo-file').onchange=()=>{const f=$('photo-file').files[0];clearURL();rotation=0;$('editor-image').style.transform='none';if(!f){if(editing.id!=='new'){$('editor-image').src=photoURL(editing);$('editor-image').hidden=false}else $('editor-image').hidden=true;return;}if(f.size>25*1024*1024){$('photo-file').value='';status('Selecciona una imagen de hasta 25 MB.',true,$('editor-status'));return}selectedURL=URL.createObjectURL(f);$('editor-image').src=selectedURL;$('editor-image').hidden=false};
+function rotate(delta){if($('editor-image').hidden)return;rotation=(rotation+delta+360)%360;$('editor-image').style.transform='rotate('+rotation+'deg)'}
+$('rotate-left').onclick=()=>rotate(-90);$('rotate-right').onclick=()=>rotate(90);
+async function imageData(){const img=$('editor-image');await img.decode();let scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),quality=.86;const canvas=document.createElement('canvas');for(let i=0;i<12;i++){const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale)),swap=rotation%180!==0;canvas.width=swap?h:w;canvas.height=swap?w:h;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rotation*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',quality));if(blob&&blob.size<=600000){return await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)})}if(quality>.5)quality-=.1;else scale*=.75}throw Error('No se pudo optimizar la imagen. Prueba otra.')}
+$('photo-form').onsubmit=async e=>{e.preventDefault();const b=$('photo-submit');if(b.disabled)return;b.disabled=true;try{const body={id:editing.id,route_date:$('photo-date').value,caption:$('photo-caption').value,alt:$('photo-alt').value};if(editing.id==='new'&&!$('photo-file').files.length)throw Error('Selecciona una imagen.');if($('photo-file').files.length||rotation)body.image=await imageData();await api('photo-save',body);const isNew=editing.id==='new';$('photo-editor').close();photoVersion++;if(isNew){tab='pending';offset=0;document.querySelectorAll('[data-photo-tab]').forEach(x=>x.classList.toggle('active',x.dataset.photoTab===tab));$('filter').value=body.route_date}await refresh();status(isNew?'Foto añadida a pendientes. Apruébala para publicarla.':'Cambios de la fotografía guardados.')}catch(e){status(e.message,true,$('editor-status'))}finally{b.disabled=false}};
+const defaultNotice={enabled:1,start:'2026-12-18',end:'2027-01-15',banner:'🎄 🏍️ Aviso de Navidad',title:'¡Felices fiestas, familia motera!',body:'Con motivo de las fiestas navideñas, la actividad del grupo MAD125NORTE quedará pausada desde el 18 de diciembre de 2026 hasta el 15 de enero de 2027, ambos inclusive.\n\nGracias por todos los kilómetros, los buenos momentos y el compañerismo de este año. Nos tomamos un descanso para disfrutar de estas fechas y volver con más ganas de compartir carretera.\n\n¡Feliz Navidad y próspero Año Nuevo! 🏍️🎄\n\nNos vemos en 2027. Cuidaos y disfrutad de las fiestas.'};
+function fillEvent(e){$('event-id').value=e?.id||'';$('event-date').value=e?.date||'';$('event-title').value=e?.title||'';$('event-details').value=e?.details||'';$('event-active').checked=e?!!e.active:true}
+$('new-event').onclick=()=>fillEvent(null);
+async function loadContent(init=false){const data=await api('content'),holder=$('event-list');holder.replaceChildren();for(const e of data.events){const card=el('div','','route');card.append(el('strong',dateText(e.date)+' · '+e.title),el('p',e.active?'Publicado (visible hasta su fecha)':'Oculto','small muted'));const row=el('div','','row');row.append(btn('Editar',()=>fillEvent(e)),btn(e.active?'Ocultar':'Publicar',async()=>{await api('event-visibility',{id:e.id,active:!e.active});await loadContent();status('Evento actualizado.')}));card.append(row);holder.append(card)}if(!data.events.length)holder.append(el('p','No has creado eventos desde el panel.','muted small'));if(init){const n=data.notice||defaultNotice;$('notice-enabled').checked=!!n.enabled;for(const k of ['start','end','banner','title','body'])$('notice-'+k).value=n[k]}}
+$('event-form').onsubmit=e=>{e.preventDefault();busy(e.submitter,async()=>{await api('event-save',{id:$('event-id').value,date:$('event-date').value,title:$('event-title').value,details:$('event-details').value,active:$('event-active').checked});fillEvent(null);await loadContent();status('Evento guardado.')})};$('notice-form').onsubmit=e=>{e.preventDefault();busy(e.submitter,async()=>{let body={enabled:$('notice-enabled').checked};for(const k of ['start','end','banner','title','body'])body[k]=$('notice-'+k).value;await api('notice-save',body);status('Comunicado guardado.')})};
+Promise.all([refresh(),loadContent(true)]).catch(e=>status(e.message,true));
