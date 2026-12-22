@@ -1,0 +1,24 @@
+{
+  "name": "mad125norte-github-io",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "keep_vars": true,
+  "assets": {
+    "directory": "./MAD125NORTE_Cloudflare",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/admin",
+      "/admin/*",
+      "/api/*"
+    ],
+    "not_found_handling": "404-page"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mad125norte-galerias",
+      "database_id": "796d44ef-2491-4db5-b99f-2c1ab56c7427"
+    }
+  ]
+}

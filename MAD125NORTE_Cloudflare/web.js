@@ -84,3 +84,26 @@ if (holidayNotice && today >= '2026-12-18' && today <= '2027-01-15') {
   }
   if (!dismissed && typeof holidayNotice.showModal === 'function') holidayNotice.showModal();
 }
+
+
+// Fotografías aportadas por miembros: solo devuelve datos públicos y fotos aprobadas.
+(async()=>{
+ const root=document.querySelector('#rutas .wrap');if(!root)return;
+ try{const response=await fetch('/api/gallery');if(!response.ok)return;const data=await response.json();
+ const cards=new Map([...root.querySelectorAll('[data-route-date]')].map(e=>[e.dataset.routeDate,e]));
+ const years=new Map();for(const h of root.querySelectorAll('.route-year')){if(h.nextElementSibling?.classList.contains('history-grid'))years.set(h.textContent.trim(),h.nextElementSibling);}
+ const text=(tag,content,cls)=>{let e=document.createElement(tag);e.className=cls||'';e.textContent=content;return e;};
+ for(const r of data.routes){if(r.date>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()))continue;
+ let card=cards.get(r.date),body;
+ if(!card){const year=r.date.slice(0,4);let grid=years.get(year);if(!grid){const h=text('h3',year,'route-year');grid=text('div','','route-grid history-grid');const insert=[...root.querySelectorAll('.route-year')].find(x=>x.textContent.trim()<year);root.insertBefore(h,insert||null);root.insertBefore(grid,insert||null);years.set(year,grid);}
+ card=text('article','','route-card history-card');card.dataset.routeDate=r.date;body=text('div','','route-body');let time=text('time',new Date(r.date+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}),'route-meta');time.dateTime=r.date;body.append(time,text('h3',r.title),text('p',r.summary,'route-itinerary'));card.append(body);
+ const insertion=[...grid.querySelectorAll('[data-route-date]')].find(e=>e.dataset.routeDate<r.date);grid.insertBefore(card,insertion||null);cards.set(r.date,card);
+ }else if(r.published){body=card.querySelector('.route-body');body.querySelector('h3').textContent=r.title;if(r.summary)body.querySelector('.route-itinerary').textContent=r.summary;}
+ }
+ const groups=new Map();for(const photo of data.photos){if(!groups.has(photo.route_date))groups.set(photo.route_date,[]);groups.get(photo.route_date).push(photo);}
+ for(const [date,photos] of groups){const card=cards.get(date);if(!card)continue;const body=card.querySelector('.route-body');const gallery=text('div','','route-gallery');gallery.setAttribute('aria-label','Fotografías aportadas por los miembros');
+ for(const photo of photos){if(!/^[a-f0-9]{32}$/.test(photo.id))continue;const a=document.createElement('a');a.href='/api/photo/'+photo.id;a.target='_blank';a.rel='noopener noreferrer';const img=document.createElement('img');img.src=a.href;img.alt='Foto de la ruta aportada por la comunidad';img.loading='lazy';img.decoding='async';a.append(img);gallery.append(a);}
+ body.append(gallery,text('p',photos.length+' fotos aportadas por la comunidad · Pulsa para ampliar.','gallery-caption'));
+ }
+ }catch(e){console.warn('Galerías de miembros no disponibles temporalmente');}
+})();
