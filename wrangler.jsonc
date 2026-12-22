@@ -11,7 +11,9 @@
       "/admin",
       "/admin/*",
       "/api/*",
-      "/assets/rutas/*"
+      "/assets/rutas/*",
+      "/socios",
+      "/socios/*"
     ],
     "not_found_handling": "404-page"
   },
