@@ -87,3 +87,5 @@ html.holiday-active{scroll-padding-top:125px}
 @media(max-width:340px){.holiday-banner{gap:9px;font-size:12px}.holiday-banner-link{font-size:11px}}
 
 .route-gallery a{min-width:0}.route-gallery .photo-caption{display:block;color:#ddd;font-size:.8rem;line-height:1.35;padding:6px;overflow-wrap:anywhere;white-space:normal}
+
+.header nav{gap:clamp(12px,1.5vw,25px)}.header nav .private-link{white-space:nowrap}.header-inner{gap:20px}@media (max-width:1020px){.menu-toggle{display:block}.header nav{display:none;position:absolute;top:100%;left:0;right:0;padding:16px 22px 22px;background:#111;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:12px;max-height:calc(100dvh - 116px);overflow-y:auto}.header nav.open{display:flex}.header nav a:not(.button){padding:8px 0}.header nav .button{width:100%}}
