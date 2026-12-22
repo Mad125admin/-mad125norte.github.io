@@ -1,0 +1,1 @@
+'use strict';const pin=document.getElementById('member-login-pin'),toggle=document.getElementById('toggle-pin');if(pin&&toggle){toggle.addEventListener('click',()=>{const show=pin.type==='password';pin.type=show?'text':'password';toggle.textContent=show?'Ocultar':'Mostrar';toggle.setAttribute('aria-pressed',String(show));});}
