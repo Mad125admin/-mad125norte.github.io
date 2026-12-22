@@ -177,7 +177,7 @@ async function publicLegacy(req,env,u,p){
 
 const htmlEscape=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const memberIdOK=v=>typeof v==="string"&&/^[a-f0-9]{32}$/.test(v);
-const memberCookie=req=>(req.headers.get("Cookie")||"").match(/(?:^|;\\s*)__Host-madmember=([a-f0-9]{64})(?:;|$)/)?.[1];
+const memberCookie=req=>{for(const part of (req.headers.get("Cookie")||"").split(";")){const match=part.trim().match(/^__Host-madmember=([a-f0-9]{64})$/);if(match)return match[1];}return undefined;};
 const memberCookieHeader=(t,age)=>"__Host-madmember="+t+"; Path=/; Max-Age="+age+"; Secure; HttpOnly; SameSite=Strict";
 const memberCols="id,number,name,bike,zone,premium,anniversary,demo,active,card,key_hash IS NOT NULL AS enabled";
 async function getMember(env,id){return env.DB.prepare("SELECT "+memberCols+" FROM member_profiles WHERE id=?").bind(id).first();}
@@ -223,12 +223,13 @@ async function liveMemberCheck(req,env,u){
    const response=await handle(new Request(u.origin+"/socios/login",{method:"POST",headers:{"Origin":u.origin,"Content-Type":"application/x-www-form-urlencoded","CF-Connecting-IP":tag},body:new URLSearchParams({number,key}).toString()}),env);
    const cookieHeader=response.headers.get("Set-Cookie")?.split(";")[0];if(response.status!==303||!cookieHeader)throw Error("login "+response.status);
    phase="abrir perfil con la cookie";
-   const profile=await handle(new Request(u.origin+"/socios",{headers:{Cookie:cookieHeader}}),env);
+   const combinedCookie="__Host-madadmin="+rand()+"; "+cookieHeader;
+   const profile=await handle(new Request(u.origin+"/socios",{headers:{Cookie:combinedCookie}}),env);
    const html=await profile.text();if(profile.status!==200||!html.includes("Prueba técnica temporal")||!html.includes("Mi carné digital"))throw Error("perfil "+profile.status);
    phase="cerrar sesión";
-   const logout=await handle(new Request(u.origin+"/socios/logout",{method:"POST",headers:{"Origin":u.origin,Cookie:cookieHeader}}),env);
+   const logout=await handle(new Request(u.origin+"/socios/logout",{method:"POST",headers:{"Origin":u.origin,Cookie:combinedCookie}}),env);
    if(logout.status!==303)throw Error("logout "+logout.status);
-   const after=await handle(new Request(u.origin+"/socios",{headers:{Cookie:cookieHeader}}),env);
+   const after=await handle(new Request(u.origin+"/socios",{headers:{Cookie:combinedCookie}}),env);
    if(!(await after.text()).includes("Tu cuenta MAD125NORTE"))throw Error("sesión sin cerrar");
    return json({ok:true,message:"Prueba en Cloudflare superada: PIN correcto, sesión válida, perfil privado y cierre de sesión. El perfil temporal se elimina."});
  }catch(e){return error("La prueba de acceso ha fallado en: "+phase+". "+String(e.message).slice(0,80),500);}
