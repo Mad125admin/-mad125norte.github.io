@@ -89,3 +89,40 @@ html.holiday-active{scroll-padding-top:125px}
 .route-gallery a{min-width:0}.route-gallery .photo-caption{display:block;color:#ddd;font-size:.8rem;line-height:1.35;padding:6px;overflow-wrap:anywhere;white-space:normal}
 
 .header nav{gap:clamp(12px,1.5vw,25px)}.header nav .private-link{white-space:nowrap}.header-inner{gap:20px}@media (max-width:1020px){.menu-toggle{display:block}.header nav{display:none;position:absolute;top:100%;left:0;right:0;padding:16px 22px 22px;background:#111;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:12px;max-height:calc(100dvh - 116px);overflow-y:auto}.header nav.open{display:flex}.header nav a:not(.button){padding:8px 0}.header nav .button{width:100%}}
+
+/* MAD125NORTE membership: shared community benefits and seasonal Plus extras. */
+.membership{border-top:1px solid #632e32;background:radial-gradient(ellipse at 86% 16%,#321719 0%,#181313 35%,#111 73%);padding:86px 0}
+.membership-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:36px}
+.membership-intro h2{margin-bottom:18px}
+.membership-intro p:not(.eyebrow){color:#c6c2c2;max-width:660px;margin:0;font-size:17px}
+.membership-intro .button{flex-shrink:0}
+.membership-heading{font-size:clamp(23px,3vw,30px);margin-bottom:20px}
+.membership-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}
+.membership-plan{min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:28px;border:1px solid #4d4a4b;border-radius:12px;background:linear-gradient(145deg,#222,#181818);box-shadow:0 12px 40px #0003}
+.membership-plan-head{display:flex;align-items:center;gap:15px;margin-bottom:16px;min-height:68px}
+.membership-plan-head img{width:62px;height:62px;border-radius:50%;object-fit:contain;flex-shrink:0;box-shadow:0 0 0 1px #636363}
+.membership-plan-head h3{margin:0;font-size:clamp(26px,3.8vw,36px);font-weight:900;letter-spacing:-.055em;line-height:1.04}
+.membership-kicker{font-size:11px;letter-spacing:.13em;font-weight:800;color:#b9b9b9;margin:0 0 5px}
+.membership-plan-desc{min-height:3em;font-size:15px;color:#c5c3c3;margin-bottom:20px}
+.membership-pack{padding:18px 17px;border-radius:7px;min-height:134px;display:flex;flex-direction:column;justify-content:center;gap:6px;border:1px solid #545454;background:#121212;margin-bottom:16px}
+.membership-pack-label{font-size:10px;font-weight:900;letter-spacing:.13em;color:#d4d0d0}
+.membership-pack strong{font-size:18px;line-height:1.25;color:#fafafa}
+.membership-pack p{font-size:14px;color:#c1bebe;line-height:1.45;margin:0}
+.membership-benefits{padding:0;margin:0 0 22px;list-style:none;display:flex;flex-direction:column;gap:0}
+.membership-benefits li{display:flex;gap:11px;align-items:flex-start;border-bottom:1px solid #ffffff13;padding:13px 0;min-width:0}
+.membership-benefits li::before{content:"✓";display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-weight:900;color:#eee;background:#333;border:1px solid #535353;margin-top:1px}
+.membership-benefits li div{min-width:0}
+.membership-benefits strong{font-size:15px;display:block;line-height:1.3}
+.membership-benefits li span{display:block;color:#bdb9b9;font-size:13px;line-height:1.45;margin-top:4px}
+.membership-cta{margin-top:auto;width:100%;text-align:center;min-height:48px}
+.membership-plus{border:1px solid #c23e45;background:radial-gradient(ellipse at 90% 0%,#541c23,#24181a 30%,#1b1718 67%);box-shadow:0 12px 40px #0005,inset 0 3px #f32930}
+.membership-plus .membership-plan-head h3 span{color:#ff5259}
+.membership-plus .membership-kicker{color:#ffadb0}
+.membership-plus-mark{display:grid;place-items:center;width:34px;height:34px;font-size:26px;font-weight:900;background:#f32930;color:white;border-radius:7px;margin-left:auto;line-height:1;flex-shrink:0}
+.membership-plus .membership-pack{background:linear-gradient(130deg,#421c20,#26191a);border-color:#ad4248}
+.membership-plus .membership-pack-label{color:#ffb1b5}
+.membership-plus .membership-benefits li::before{color:#ffb5b7;background:#482225;border-color:#87363d}
+.membership-conditions{max-width:850px;margin:24px auto 0;color:#b7b3b3;font-size:13px;text-align:center;line-height:1.6}
+@media(min-width:1021px) and (max-width:1130px){.header nav{gap:12px;font-size:13px}.header-inner{gap:14px}.header .brand{font-size:17px}.header .button.mini{padding:9px 12px}}
+@media(max-width:850px){.membership-intro{align-items:flex-start;flex-direction:column;gap:16px}.membership-plan{padding:22px}.membership-pack{min-height:150px}.membership-plus-mark{width:28px;height:28px;font-size:20px}}
+@media(max-width:660px){.membership{padding:58px 0}.membership-grid{grid-template-columns:1fr;gap:17px}.membership-plan{padding:21px}.membership-plan-desc,.membership-pack{min-height:0}.membership-intro .button{width:100%}.membership-intro{margin-bottom:28px}.membership-conditions{text-align:left}.membership-plan-head img{width:55px;height:55px}}
