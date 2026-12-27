@@ -10,6 +10,14 @@ menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
 }));
 // Fecha de Madrid: no anunciamos como próximo un evento cuya fecha ya pasó.
 const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+// Tema de Navidad: desde ahora hasta el 6 de enero de 2027, incluido. Después la web vuelve a su aspecto normal.
+if(today<='2027-01-06'){
+  document.documentElement.classList.add('navidad');
+  const luces=document.createElement('div');luces.className='luces';luces.setAttribute('aria-hidden','true');document.querySelector('.header')?.append(luces);
+  const copos=document.createElement('div');copos.className='copos';copos.setAttribute('aria-hidden','true');
+  for(let n=0;n<60;n++){const c=document.createElement('i'),d=9+Math.random()*10;c.style.cssText='--x:'+Math.random()*100+'%;--t:'+(4+Math.random()*6).toFixed(1)+'px;--d:'+d.toFixed(1)+'s;--r:-'+(Math.random()*d).toFixed(1)+'s;--v:'+Math.round(Math.random()*90-45)+'px';copos.append(c)}
+  document.querySelector('.hero')?.append(copos);
+}
 const events = [...document.querySelectorAll('.event[data-date]')];
 events.forEach(event => {
   event.hidden = event.dataset.date < today;

@@ -163,3 +163,21 @@ footer{background:#121517;padding-block:40px}.footer-inner{display:flex;flex-wra
 .hero-next .event-poster{width:290px;margin:0;border-radius:6px}.hero-next-info{display:flex;flex-direction:column;align-items:start;gap:7px;padding:8px}.hero-next-info strong{font-family:var(--sign);font-stretch:75%;font-size:38px;line-height:1}
 .hero-next-label{margin:0;color:var(--red-soft);font-weight:700;font-size:15px}.hero-next .days-left{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:5px;background:#ffd84d;color:var(--ink)}.hero-next-go{margin-top:5px;padding:8px 16px;border-radius:6px;background:var(--red);font-weight:700}
 @media(max-width:800px){.hero-inner.has-next{padding-top:16px}.hero-next{grid-template-columns:1fr;gap:4px}.hero-next .event-poster{width:100%}.hero-next+h1{margin-top:28px}.hero-next-info strong{font-size:32px}}
+
+/* Tema de Navidad: solo cuando web.js pone la clase «navidad». Se quita solo después de Reyes. */
+.navidad{--asphalt:#10261f;--asphalt-2:#173429;--line:#35574a;--soft:#c3d2c9;--gold:#f3c74f}
+.navidad .hero{background:#10261f}.navidad footer{background:#0b1b16}
+.navidad .hero::before{background:linear-gradient(180deg,#0d2b2299 0,#10261f66 34%,#10261fe6 82%,var(--asphalt) 100%)}
+.navidad .hero-next{background:#10261ff0;box-shadow:inset 0 0 0 2px var(--gold)}
+.navidad .button:not(.secondary),.navidad .choices a:first-child{box-shadow:inset 0 0 0 2px #ffffff30}
+.navidad .section-heading h2::after{content:"";display:block;width:112px;height:8px;margin-top:14px;border-radius:4px;background:repeating-linear-gradient(115deg,#fff 0 10px,var(--red) 10px 20px)}
+.navidad .brand{position:relative}.navidad .header .brand::before{content:"";position:absolute;z-index:1;left:-9px;top:-13px;width:38px;height:31px;background:url("assets/navidad/gorro.svg") center/contain no-repeat;pointer-events:none}
+.navidad .luces{position:absolute;left:0;right:0;top:100%;height:30px;background:url("assets/navidad/luces.svg") 0 0/240px 30px repeat-x;pointer-events:none}
+.navidad .luces::after{content:"";position:absolute;inset:0;background:url("assets/navidad/brillo.svg") 0 0/240px 30px repeat-x}
+.navidad .choices a{position:relative}.navidad .choices a::before{content:"";position:absolute;left:0;right:0;top:-9px;height:19px;background:url("assets/navidad/nieve.svg") 0 0/160px 19px repeat-x;border-radius:8px 8px 0 0;pointer-events:none}
+.navidad .choices{row-gap:16px}.navidad .hero-inner{padding-top:104px}.navidad .hero-inner.has-next{padding-top:46px}
+.copos{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}.copos i{position:absolute;top:-12px;width:var(--t);height:var(--t);left:var(--x);border-radius:50%;background:#fff;opacity:.8}
+@media(max-width:800px){.navidad .hero::before{background:linear-gradient(180deg,#0d2b2266 0,#10261f26 20vw,#10261f99 48vw,var(--asphalt) 79vw)}.navidad #menu{top:calc(100% + 0px);z-index:2}.navidad .hero-inner.has-next{padding-top:42px}}
+@media(prefers-reduced-motion:reduce){.copos{display:none}}
+@media(prefers-reduced-motion:no-preference){.copos i{animation:copo var(--d) linear var(--r) infinite}@keyframes copo{to{transform:translate(var(--v),105vh)}}
+ .navidad .luces::after{animation:luces 2.4s ease-in-out infinite alternate}@keyframes luces{from{opacity:0}to{opacity:1}}}
