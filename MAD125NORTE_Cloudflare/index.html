@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="MAD125NORTE, comunidad motera de 125 cc del norte de Madrid. Rutas, quedadas y compañerismo.">
-  <meta name="theme-color" content="#111111">
+  <meta name="theme-color" content="#1b1f22">
   <title>MAD125NORTE — Comunidad motera de Madrid Norte</title>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -19,10 +19,11 @@
   <meta property="og:image:alt" content="Logotipo de MAD125NORTE, comunidad motera de Madrid Norte">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/logo.webp" type="image/webp">
+  <link rel="stylesheet" href="carne.css">
   <link rel="stylesheet" href="estilos.css">
   <script src="web.js" defer></script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="header">
   <button class="holiday-banner" id="holiday-banner" type="button" aria-haspopup="dialog" aria-controls="holiday-notice" hidden>
@@ -31,38 +32,45 @@
   </button>
   <div class="wrap header-inner">
     <a class="brand" href="#inicio" aria-label="MAD125NORTE, inicio"><span class="brand-logo"><img src="assets/logo.webp" alt=""></span><span>MAD<span class="red">125</span>NORTE</span></a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menú <span aria-hidden="true">☰</span></button>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menú</button>
     <nav id="menu" aria-label="Navegación principal">
-      <a href="#nosotros">Nosotros</a><a href="#rutas">Rutas</a><a href="#eventos">Eventos</a><a href="#normas">Seguridad</a><a href="#socios">Socios</a><a class="private-link" href="/socios">Área privada</a><a class="button mini" href="#unete">Únete</a>
+      <a href="#eventos">Próxima salida</a><a href="#rutas">Rutas</a><a href="#salida">Cómo es</a><a href="#socios">Socios</a><a href="#preguntas">Preguntas</a><a class="private-link" href="/socios">Área privada</a><a class="button mini" href="#unete">Únete</a>
     </nav>
   </div>
 </header>
 <main id="contenido">
   <section class="hero" id="inicio">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> COMUNIDAD MOTERA · MADRID NORTE</p>
-        <h1>Más que<br>motos.<br><em>Una comunidad.</em></h1>
-        <p class="lead">Descubre la Sierra Norte sobre dos ruedas. Conoce a otros moteros de 125 cc, comparte rutas y disfruta de cada kilómetro con respeto y tranquilidad.</p>
-        <div class="actions"><a class="button" href="#unete">Forma parte <span aria-hidden="true">↗</span></a><a class="button secondary" href="#rutas">Explorar rutas <span aria-hidden="true">↓</span></a></div>
-      </div>
-      <div class="hero-art">
-        <div class="emblem"><img src="assets/logo.webp" alt="Emblema MAD125NORTE: casco, 125 y Comunidad Motera Madrid Norte"></div>
-        <div class="art-caption"><span>125 CC</span><span></span><span>MADRID NORTE</span></div>
-      </div>
+    <img class="hero-photo" src="assets/rutas/2026-04-26/morcuera-02.webp" alt="" width="1350" height="1350" fetchpriority="high">
+    <div class="wrap hero-inner">
+      <h1><span>Más que motos.</span> <span>Una comunidad.</span></h1>
+      <p class="lead">Rutas en 125 por la Sierra Norte. Vente con la tuya: buena gente, buenas vistas y sin prisas.</p>
+      <nav class="choices" aria-label="¿Qué quieres hacer?">
+        <a href="#unete"><strong>Quiero unirme</strong><span>Responde siete preguntas y envíanos tu solicitud</span></a>
+        <a href="#rutas"><strong>Ver las rutas</strong><span>El mapa de los sitios por los que hemos pasado</span></a>
+        <a href="/socios"><strong>Ya soy socio</strong><span>Tu carné, tus cromos y tus descuentos</span></a>
+      </nav>
     </div>
-    <div class="values"><div class="wrap values-inner"><span>Rutas</span><b>+</b><span>Compañerismo</span><b>+</b><span>Respeto</span><b>+</b><span>Seguridad</span></div></div>
   </section>
-  <section class="section wrap" id="nosotros">
-    <div class="split">
-      <div><p class="eyebrow">QUIÉNES SOMOS</p><h2>El camino se disfruta<br> <span class="red">en compañía.</span></h2></div>
-      <div class="body-copy"><p>Somos MAD125NORTE, una comunidad de apasionados de las motos de 125 cc del norte de Madrid. Compartimos rutas, quedadas, Meet &amp; Coffee y eventos moteros.</p><p>Tengas mucha o poca experiencia, cuéntanosla antes de venir: queremos que encuentres gente con la que salir, aprender y disfrutar. Para nosotros, lo importante no es llegar primero, sino llegar todos.</p></div>
-    </div>
+  <section class="section next" id="eventos">
+    <div class="section-heading"><h2>Próxima salida</h2><a class="text-link" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Últimos avisos en TikTok ↗</a></div>
+    <!-- EDITA aquí el siguiente evento; cambia data-date, día y mes, título y detalles. -->
+    <article class="event" data-date="2026-12-19">
+      <div class="date"><span>DIC</span><strong>19</strong><span>2026</span></div>
+      <div><p class="eyebrow" data-event-status>PRÓXIMO EVENTO</p><h3>Papanoelada motera · Pinto</h3><p>Encuentro previo a las 14:30 en Nassica, Getafe. Evento abierto también a otras cilindradas.</p><a class="text-link" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Consultar información y confirmar asistencia ↗</a></div>
+    </article>
+    <p class="event-empty" hidden>No hay una próxima fecha anunciada. Síguenos en TikTok para enterarte de las nuevas rutas.</p>
   </section>
   <section class="section routes" id="rutas">
     <div class="wrap">
-      <div class="section-heading"><div><p class="eyebrow">NUESTRA HISTORIA</p><h2>Rutas anteriores</h2></div><p>Un recorrido por las salidas de MAD125NORTE, los lugares que hemos visitado y los kilómetros que hemos compartido.</p></div>
-      <div class="actions" style="margin:0 0 24px"><a class="button secondary" href="/subir-fotos.html">Compartir fotos de una ruta <span aria-hidden="true">↗</span></a></div>
+      <div class="section-heading"><h2>Por dónde hemos rodado</h2><p>Toca un punto del mapa y te llevamos a esa ruta.</p></div>
+      <ul class="route-stats" id="route-stats" hidden></ul>
+      <div class="routes-layout">
+        <div class="route-map" id="mapa" hidden>
+          <p class="map-now" id="mapa-ruta" aria-live="polite"></p>
+          <div class="map-canvas"></div>
+          <p class="map-note">Mapa orientativo. La línea une los lugares de la ruta; no es la carretera exacta.</p>
+        </div>
+        <div class="route-list">
       <h3 class="route-year">2026</h3>
       <div class="route-grid history-grid">
         <!-- Para añadir fotos, inserta un img.route-photo antes de route-body. -->
@@ -155,24 +163,20 @@
           </div>
         </article>
       </div>
-      
+        </div>
+      </div>
+      <p class="routes-share">¿Viniste a una ruta? <a class="text-link" href="/subir-fotos.html">Comparte tus fotos ↗</a></p>
     </div>
   </section>
-  <section class="section wrap" id="eventos">
-    <div class="section-heading"><div><p class="eyebrow">ENCUENTROS</p><h2>Próximos eventos</h2></div><a class="text-link" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Últimos avisos en TikTok ↗</a></div>
-    <!-- EDITA aquí el siguiente evento; cambia data-date, día y mes, título y detalles. -->
-    <article class="event" data-date="2026-12-19">
-      <div class="date"><span>DIC</span><strong>19</strong><span>2026</span></div>
-      <div><p class="eyebrow" data-event-status>PRÓXIMO EVENTO</p><h3>Papanoelada motera · Pinto</h3><p>Encuentro previo a las 14:30 en Nassica, Getafe. Evento abierto también a otras cilindradas.</p><a class="text-link" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Consultar información y confirmar asistencia ↗</a></div>
-    </article>
-    <p class="event-empty" hidden>No hay una próxima fecha anunciada. Síguenos en TikTok para enterarte de las nuevas rutas.</p>
+  <section class="section about" id="nosotros">
+    <div class="wrap split">
+      <img class="about-photo" src="assets/rutas/fecha-pendiente/foto-03.webp" alt="Motos en un mirador con vistas a la sierra" width="1200" height="555" loading="lazy" decoding="async">
+      <div class="body-copy"><h2>El camino se disfruta en compañía</h2><p>Somos MAD125NORTE, una comunidad de apasionados de las motos de 125 cc del norte de Madrid. Compartimos rutas, quedadas, Meet &amp; Coffee y eventos moteros.</p><p>Tengas mucha o poca experiencia, cuéntanosla antes de venir: queremos que encuentres gente con la que salir, aprender y disfrutar. Para nosotros, lo importante no es llegar primero, sino llegar todos.</p></div>
+    </div>
   </section>
-  <section class="section safety" id="normas"><div class="wrap split">
-    <div><p class="eyebrow">NUESTRA FILOSOFÍA</p><h2>La seguridad,<br> siempre primero.</h2><p class="body-copy">Estos son los valores que queremos mantener en cada salida.</p></div>
-    <ul class="rules"><li><strong>01</strong><div><h3>Respeta las normas de circulación.</h3><p>Conduce de forma responsable y adapta el ritmo a la vía y a tu experiencia.</p></div></li><li><strong>02</strong><div><h3>Cuida al grupo.</h3><p>Respeta las distancias, evita presiones y avisa si tienes que separarte.</p></div></li><li><strong>03</strong><div><h3>Disfruta con respeto.</h3><p>Compañerismo, buena convivencia y cuidado del entorno.</p></div></li></ul>
-  </div></section>
-  <section class="section wrap" id="salida" aria-labelledby="salida-title">
-    <div class="section-heading"><div><p class="eyebrow">TU PRIMERA RUTA</p><h2 id="salida-title">Cómo es una salida</h2></div><p>Para que sepas qué esperar antes de venir. Salimos juntos y volvemos juntos.</p></div>
+  <section class="section ride-day" id="salida" aria-labelledby="salida-title">
+    <div class="wrap">
+      <div class="section-heading"><h2 id="salida-title">Cómo es una salida</h2><p>Para que sepas qué esperar antes de venir. Salimos juntos y volvemos juntos.</p></div>
     <ol class="ride-steps">
       <li><h3>Mira la convocatoria</h3><p>En la web verás el recorrido, los puntos de interés y el final de la ruta. La hora y el punto de salida los damos en el grupo de WhatsApp.</p></li>
       <li><h3>Llega con tiempo y el depósito lleno</h3><p>Revisa antes neumáticos, frenos y luces. Así salimos todos juntos y sin prisas.</p></li>
@@ -180,56 +184,30 @@
       <li><h3>En marcha, a ritmo de grupo</h3><p>Respeta las normas, mantén la distancia y no fuerces: nadie tiene que seguir un ritmo con el que no va cómodo.</p></li>
       <li><h3>Paramos y nos reagrupamos</h3><p>Hacemos paradas para descansar, hacer fotos y charlar. Si alguien se queda atrás, lo esperamos.</p></li>
     </ol>
+      <div class="rules-block" id="normas"><h3>La seguridad, siempre primero</h3>
+      <ul class="rules"><li><div><h3>Respeta las normas de circulación.</h3><p>Conduce de forma responsable y adapta el ritmo a la vía y a tu experiencia.</p></div></li><li><div><h3>Cuida al grupo.</h3><p>Respeta las distancias, evita presiones y avisa si tienes que separarte.</p></div></li><li><div><h3>Disfruta con respeto.</h3><p>Compañerismo, buena convivencia y cuidado del entorno.</p></div></li></ul></div>
+    </div>
   </section>
-  <section class="section join" id="unete">
-  <div class="wrap admission-layout">
-    <div class="admission-intro">
-      <p class="eyebrow">¿TIENES UNA 125 CC?</p>
-      <h2>Nos vemos en<br>la carretera.</h2>
-      <p>¿Quieres unirte a MAD125NORTE? Cuéntanos un poco sobre ti y envíanos tu solicitud por mensaje privado de TikTok. La administración revisará tus respuestas antes de darte acceso.</p>
-      <p class="admission-privacy">Tus respuestas no se guardan ni se envían desde nuestra web. Solo se comparten cuando tú envías el mensaje en TikTok. <a class="text-link" href="/privacidad.html">Política de privacidad</a></p>
-      <a class="social" href="https://www.instagram.com/mad125norte/" target="_blank" rel="noopener noreferrer">Síguenos también en Instagram ↗</a>
-    </div>
-    <div class="admission-card">
-      <h3>Solicitud de acceso</h3>
-      <p>Completa las siete preguntas para preparar tu mensaje.</p>
-      <noscript><p>Activa JavaScript para preparar tu solicitud o responde a estas preguntas directamente por TikTok.</p></noscript>
-      <form id="admission-form">
-        <div class="admission-fields">
-          <label for="ad-name">¿Cómo te llamas?<input id="ad-name" type="text" maxlength="60" placeholder="Tu nombre" required></label>
-          <label for="ad-age">¿Qué edad tienes?<input id="ad-age" type="number" min="1" max="120" step="1" placeholder="Edad" required></label>
-          <label for="ad-zone">¿De qué zona eres?<input id="ad-zone" type="text" maxlength="80" placeholder="Municipio o zona" required></label>
-          <label for="ad-bike">¿Qué moto tienes actualmente?<input id="ad-bike" type="text" maxlength="90" placeholder="Marca, modelo y cilindrada" required></label>
-          <label for="ad-time">¿Cuánto tiempo llevas conduciendo?<input id="ad-time" type="text" maxlength="80" placeholder="Ej. 6 meses" required></label>
-          <label for="ad-group">¿Has salido de ruta en grupo?<select id="ad-group" required><option value="" selected disabled>Selecciona una respuesta</option><option>Sí</option><option>No, sería mi primera vez</option></select></label>
-          <label class="admission-wide" for="ad-goal">¿Qué buscas en nuestra comunidad?<textarea id="ad-goal" rows="3" maxlength="400" placeholder="Cuéntanos qué te gustaría compartir o encontrar" required></textarea></label>
-        </div>
-        <button class="button admission-submit" type="submit" disabled>Preparar mi mensaje</button>
-      </form>
-      <div id="admission-result" class="admission-result" hidden>
-        <label for="ad-message">Tu solicitud lista para enviar</label>
-        <textarea id="ad-message" rows="11" readonly></textarea>
-        <div class="admission-actions">
-          <button class="button" type="button" id="ad-copy">Copiar mensaje y abrir TikTok ↗</button>
-          <a class="button secondary" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Abrir perfil de TikTok</a>
-        </div>
-        <p id="ad-status" role="status" aria-live="polite">En el perfil @mad125norte, pulsa Mensaje, pega tu solicitud y envíala. Si no puedes copiarla automáticamente, selecciona el texto y cópialo manualmente.</p>
+  <section class="section try-card" id="tu-carne" aria-labelledby="tu-carne-title" hidden>
+    <div class="wrap split">
+      <div>
+        <h2 id="tu-carne-title">Pruébate el carné</h2>
+        <p>Ponle tu nombre y tu moto. Los letreros de la carretera son las rutas que vas haciendo.</p>
+        <form class="try-form" id="try-form">
+          <label class="try-name" for="try-name">Tu nombre<input id="try-name" type="text" maxlength="18" autocomplete="off" placeholder="Escríbelo aquí"></label>
+          <fieldset><legend>Tu moto</legend><div class="chips" data-chips="kind"></div></fieldset>
+          <fieldset><legend>Color</legend><div class="chips" data-chips="color"></div></fieldset>
+          <fieldset><legend>Quién conduce</legend><div class="chips" data-chips="look"></div></fieldset>
+        </form>
+        <p class="try-note">Es solo una prueba: no se guarda ni se envía nada. El carné de verdad es para socios.</p>
+        <a class="button" href="#socios">Ver cómo conseguirlo</a>
       </div>
+      <div class="mc try-stage" id="try-stage"></div>
     </div>
-  </div>
-</section>
-
+  </section>
   <section class="section membership" id="socios" aria-labelledby="membership-title">
     <div class="wrap">
-      <div class="membership-intro">
-        <div>
-          <p class="eyebrow">HAZ CRECER LA COMUNIDAD</p>
-          <h2 id="membership-title">Más que una comunidad,<br><span class="red">una familia.</span></h2>
-          <p>Todos compartimos la misma pasión por las 125 cc. Puedes formar parte del grupo como miembro normal o elegir las ventajas adicionales de Socio y Socio Plus.</p>
-        </div>
-        <a class="button secondary" href="/socios">Acceder a mi área privada <span aria-hidden="true">↗</span></a>
-      </div>
-      <h3 class="membership-heading">Elige tu modalidad</h3>
+      <div class="section-heading"><h2 id="membership-title">Elige cómo formar parte</h2><p>Venir a las rutas es gratis. Si además quieres carné, cromos, pack y descuentos, hazte socio.</p></div>
       <div class="membership-grid membership-three">
         <article class="membership-plan membership-normal">
           <div class="membership-plan-head">
@@ -275,10 +253,7 @@
           <a class="button membership-cta" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Consultar Socio Plus <span aria-hidden="true">↗</span></a>
         </article>
       </div>
-      <div class="membership-compare-heading">
-        <h3 class="membership-heading" id="comparativa-socios">Comparativa de ventajas</h3>
-        <p>Comprueba de un vistazo qué incluye cada modalidad.</p>
-      </div>
+      <details class="compare"><summary id="comparativa-socios">Comparar las tres modalidades</summary>
       <div class="membership-comparison" role="region" aria-labelledby="comparativa-socios" tabindex="0">
         <table class="comparison-table">
           <thead><tr><th scope="col">Beneficios</th><th scope="col">Miembro<br>normal</th><th scope="col">Socio</th><th class="comparison-plus-cell" scope="col">Socio Plus</th></tr></thead>
@@ -299,11 +274,12 @@
           </tbody>
         </table>
       </div>
+      </details>
       <p class="membership-conditions">* Consulta por TikTok las modalidades, disponibilidad de los packs y condiciones de cada descuento. Las ventajas de colaboradores dependen de acuerdos activos. Las cuotas y condiciones de las modalidades se confirmarán con administración.</p>
     </div>
   </section>
   <section class="section faq" id="preguntas" aria-labelledby="faq-title"><div class="wrap split">
-    <div><p class="eyebrow">ANTES DE VENIR</p><h2 id="faq-title">Preguntas<br> frecuentes</h2><p class="body-copy">¿Te queda alguna duda? <a class="text-link" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Escríbenos por TikTok ↗</a></p></div>
+    <div><h2 id="faq-title">Preguntas frecuentes</h2><p>¿Te queda alguna duda? <a class="text-link" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Escríbenos por TikTok ↗</a></p></div>
     <div class="faq-list">
       <details><summary>¿Puedo ir si acabo de empezar?</summary><p>Depende de tu experiencia, por eso te preguntamos antes. En la solicitud, cuéntanos cuánto tiempo llevas conduciendo, qué moto tienes y si has salido en grupo. La administración lo valorará y te dirá si puedes venir.</p></details>
       <details><summary>¿Cómo entro en el grupo?</summary><p>Rellena la <a href="#unete">solicitud de acceso</a> y envíanosla por mensaje privado de TikTok. La administración la revisa y, si se acepta, te da acceso al grupo de WhatsApp.</p></details>
@@ -317,8 +293,44 @@
       <details><summary>¿Qué pasa si llueve?</summary><p>Si el tiempo no acompaña, la ruta puede cambiarse o aplazarse. Avisamos por el grupo de WhatsApp.</p></details>
     </div>
   </div></section>
+  <section class="section join" id="unete">
+  <div class="wrap admission-layout">
+    <div class="admission-intro">
+      <h2>Nos vemos en la carretera</h2>
+      <p>¿Quieres unirte a MAD125NORTE? Cuéntanos un poco sobre ti y envíanos tu solicitud por mensaje privado de TikTok. La administración revisará tus respuestas antes de darte acceso.</p>
+      <p class="admission-privacy">Tus respuestas no se guardan ni se envían desde nuestra web. Solo se comparten cuando tú envías el mensaje en TikTok. <a href="/privacidad.html">Política de privacidad</a></p>
+    </div>
+    <div class="admission-card">
+      <h3>Solicitud de acceso</h3>
+      <p>Completa las siete preguntas para preparar tu mensaje.</p>
+      <noscript><p>Activa JavaScript para preparar tu solicitud o responde a estas preguntas directamente por TikTok.</p></noscript>
+      <form id="admission-form">
+        <div class="admission-fields">
+          <label for="ad-name">¿Cómo te llamas?<input id="ad-name" type="text" maxlength="60" placeholder="Tu nombre" required></label>
+          <label for="ad-age">¿Qué edad tienes?<input id="ad-age" type="number" min="1" max="120" step="1" placeholder="Edad" required></label>
+          <label for="ad-zone">¿De qué zona eres?<input id="ad-zone" type="text" maxlength="80" placeholder="Municipio o zona" required></label>
+          <label for="ad-bike">¿Qué moto tienes actualmente?<input id="ad-bike" type="text" maxlength="90" placeholder="Marca, modelo y cilindrada" required></label>
+          <label for="ad-time">¿Cuánto tiempo llevas conduciendo?<input id="ad-time" type="text" maxlength="80" placeholder="Ej. 6 meses" required></label>
+          <label for="ad-group">¿Has salido de ruta en grupo?<select id="ad-group" required><option value="" selected disabled>Selecciona una respuesta</option><option>Sí</option><option>No, sería mi primera vez</option></select></label>
+          <label class="admission-wide" for="ad-goal">¿Qué buscas en nuestra comunidad?<textarea id="ad-goal" rows="3" maxlength="400" placeholder="Cuéntanos qué te gustaría compartir o encontrar" required></textarea></label>
+        </div>
+        <button class="button admission-submit" type="submit" disabled>Preparar mi mensaje</button>
+      </form>
+      <div id="admission-result" class="admission-result" hidden>
+        <label for="ad-message">Tu solicitud lista para enviar</label>
+        <textarea id="ad-message" rows="11" readonly></textarea>
+        <div class="admission-actions">
+          <button class="button" type="button" id="ad-copy">Copiar mensaje y abrir TikTok ↗</button>
+          <a class="button secondary" href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">Abrir perfil de TikTok</a>
+        </div>
+        <p id="ad-status" role="status" aria-live="polite">En el perfil @mad125norte, pulsa Mensaje, pega tu solicitud y envíala. Si no puedes copiarla automáticamente, selecciona el texto y cópialo manualmente.</p>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
-<footer><div class="wrap footer-inner"><a class="brand" href="#inicio">MAD<span class="red">125</span>NORTE</a><p>Comunidad motera · Madrid Norte</p><div><a href="#preguntas">Preguntas frecuentes</a><a href="#socios">Ventajas para socios</a><a href="/privacidad.html">Privacidad</a><a href="/aviso-legal.html">Aviso legal</a><a href="/socios">Área privada</a><a href="https://www.instagram.com/mad125norte/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">TikTok</a></div></div></footer>
+<footer><div class="wrap footer-inner"><a class="brand" href="#inicio"><span class="brand-logo"><img src="assets/logo.webp" alt="" loading="lazy"></span><span>MAD<span class="red">125</span>NORTE</span></a><p>Comunidad motera · Madrid Norte</p><div><a href="/guia-socio.html">Guía del socio</a><a href="/subir-fotos.html">Subir fotos</a><a href="/privacidad.html">Privacidad</a><a href="/aviso-legal.html">Aviso legal</a><a href="https://www.instagram.com/mad125norte/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@mad125norte" target="_blank" rel="noopener noreferrer">TikTok</a></div></div></footer>
+<nav class="quickbar" aria-label="Accesos rápidos"><a href="#eventos">Próxima</a><a href="#rutas">Rutas</a><a href="#unete">Unirme</a><a href="/socios">Mi carné</a></nav>
 <dialog class="holiday-dialog" id="holiday-notice" aria-labelledby="holiday-title" aria-describedby="holiday-text">
   <button class="holiday-close" type="button" aria-label="Cerrar comunicado" data-holiday-close>×</button>
   <div class="holiday-accent"></div>

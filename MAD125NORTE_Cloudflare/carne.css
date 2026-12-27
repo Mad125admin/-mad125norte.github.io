@@ -1,0 +1,25 @@
+/* Carné con el dibujo del puerto. Lo usan la portada, el área del socio y el panel. */
+.mc-card{background:#f6f7f5;color:#1b1f22;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px #0007;scroll-margin-top:150px}
+.mc-card-top{display:flex;align-items:center;gap:12px;background:#d81f2a;color:#fff;padding:14px 20px}.mc-card-top img{width:54px;height:54px;border-radius:50%}.mc-card-top span{font-size:27px}.mc-card-top small{display:block;font:500 13px/1.4 system-ui,sans-serif}.mc-tier{margin-left:auto;background:#1b1f22;color:#fff;font-size:20px;padding:8px 12px;border-radius:6px;white-space:nowrap}.mc-tier.plus{color:#ffd84d}
+.mc-card-main{display:flex;justify-content:space-between;align-items:end;gap:18px;padding:34px 20px 28px}.mc-card-main>div:first-child{min-width:0;overflow-wrap:anywhere}.mc-card h2{font-size:clamp(38px,4.6vw,58px);margin-bottom:8px}.mc-card-main p{margin:0;font-size:18px;color:#48514f}.mc-card .mc-year{color:#a9141e;font-weight:700;margin-top:6px}
+.mc-plate{border:3px solid #1b1f22;border-radius:8px;padding:6px 14px 4px;text-align:center;background:#fff;flex-shrink:0}.mc-plate small{display:block;font-size:13px}.mc-plate strong{font-size:46px}
+.mc .mc-fee{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0;padding:14px 20px;background:#6b7479;color:#fff}.mc-fee strong{font-size:28px}.mc .mc-fee.ok{background:#1d6b3a}.mc .mc-fee.soon{background:#ffd84d;color:#1b1f22}.mc .mc-fee.expired{background:#1b1f22;color:#ff9da2}.mc-card.fee-expired .mc-card-top{background:#6b7479}
+.mc-card-main{position:relative;isolation:isolate;overflow:hidden;align-items:start;min-height:350px;padding:20px;background:#cfeaf5}.mc-scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.mc-card-main .mc-who{min-width:0;overflow-wrap:anywhere}.mc-card-main .mc-who p{color:#2c3538;font-weight:650}
+.mc .mc-who.long h2{font-size:34px}@media(max-width:800px){.mc .mc-who.long h2{font-size:28px}.mc-who.long p{font-size:16px}}
+.sc-line{fill:none}.sc-beam{opacity:.6}.sc-sign text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.sc-puff{opacity:0}.fee-expired .mc-scene{filter:grayscale(1)}
+@media(max-width:800px){.mc-card-main{padding:24px 16px 20px;gap:12px}.mc-card-top{padding:12px 16px;gap:9px}.mc-card-top img{width:44px;height:44px}.mc-card-top span{font-size:22px}.mc-card-top small{display:none}.mc-tier{font-size:18px;padding:7px 10px}.mc-plate strong{font-size:36px}.mc .mc-fee{padding:12px 16px}.mc-card-main{min-height:330px;padding:16px}}
+@media(prefers-reduced-motion:no-preference){
+ .mc-card{animation:mc-in .7s cubic-bezier(.2,.8,.2,1) backwards}@keyframes mc-in{from{opacity:0;transform:translateY(40px)}}
+ .mc-who{animation:mc-side .6s .35s ease-out backwards}@keyframes mc-side{from{opacity:0;transform:translateX(-40px)}}
+ .mc-plate{animation:mc-stamp .5s .7s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes mc-stamp{from{opacity:0;transform:scale(2) rotate(-14deg)}}
+ .mc-fee{position:relative;overflow:hidden}.mc-fee::after{content:"";position:absolute;inset:0 auto 0 0;width:35%;background:linear-gradient(100deg,transparent,#ffffff59,transparent);transform:translateX(-120%);animation:mc-shine 5s 1.4s ease-in-out infinite}@keyframes mc-shine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(320%)}}
+ .sc-ride{animation:sc-arrive 1.7s .3s cubic-bezier(.15,.75,.25,1) backwards}@keyframes sc-arrive{from{transform:translateX(-620px)}}
+ .sc-bike{animation:sc-bob .5s ease-in-out infinite alternate}@keyframes sc-bob{to{transform:translateY(-3px) rotate(-.5deg)}}
+ .sc-wheel{transform-box:fill-box;transform-origin:center;animation:sc-spin .7s linear infinite}@keyframes sc-spin{to{transform:rotate(360deg)}}
+ .sc-line{animation:sc-dash .55s linear infinite}@keyframes sc-dash{to{stroke-dashoffset:80}}
+ .sc-near{animation:sc-pass 9s linear infinite}.sc-signs{animation:sc-run var(--time) linear infinite}@keyframes sc-run{to{transform:translateX(var(--run))}}.sc-hair{transform-box:fill-box;transform-origin:100% 0;animation:sc-hair .45s ease-in-out infinite alternate}@keyframes sc-hair{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}.sc-hills{animation:sc-pass 48s linear infinite}@keyframes sc-pass{to{transform:translateX(-600px)}}
+ .sc-cloud{animation:sc-drift 26s ease-in-out infinite alternate}.sc-cloud.two{animation-duration:34s;animation-direction:alternate-reverse}@keyframes sc-drift{from{transform:translateX(50px)}to{transform:translateX(-70px)}}
+ .sc-puff circle{transform-box:fill-box;transform-origin:center;animation:sc-puff 1.3s ease-out infinite}.sc-puff circle:last-child{animation-delay:.65s}.sc-puff{opacity:.8}@keyframes sc-puff{from{opacity:.8;transform:scale(.4)}to{opacity:0;transform:translate(-60px,-16px) scale(2)}}
+ .fee-expired .mc-scene *{animation:none}.fee-expired .sc-puff{opacity:0}
+}
