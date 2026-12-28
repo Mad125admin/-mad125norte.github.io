@@ -580,9 +580,21 @@ async function memberAdmin(req,env,u,p,m){
  return null;
 }
 
+// Vídeos por trozos (Range): sin esto, los iPhone no los reproducen.
+async function video(req,env){
+ const full=await env.ASSETS.fetch(new Request(req.url,{method:"GET"}));if(!full.ok)return full;
+ const h=new Headers(full.headers);h.set("Accept-Ranges","bytes");h.set("Content-Type","video/mp4");h.set("Cache-Control","public, max-age=3600");
+ const data=await full.arrayBuffer(),size=data.byteLength,r=/^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range")||""),out=(b,status)=>{h.set("Content-Length",String(b.byteLength));return new Response(req.method==="HEAD"?null:b,{status,headers:h})};
+ if(!r||(!r[1]&&!r[2]))return out(data,200);
+ const from=r[1]?+r[1]:Math.max(0,size-+r[2]),to=r[1]&&r[2]?Math.min(size-1,+r[2]):size-1;
+ if(from>to||from>=size){h.set("Content-Range","bytes */"+size);h.set("Content-Length","0");return new Response(null,{status:416,headers:h})}
+ h.set("Content-Range","bytes "+from+"-"+to+"/"+size);return out(data.slice(from,to+1),206);
+}
+
 async function handle(req,env){
  const u=new URL(req.url),p=u.pathname,m=req.method;
  if(p.startsWith("/assets/rutas/"))return publicLegacy(req,env,u,p);
+ if(p.startsWith("/assets/video/")&&p.endsWith(".mp4")&&(m==="GET"||m==="HEAD"))return video(req,env);
  if(!p.startsWith("/api/")&&!p.startsWith("/admin")&&!p.startsWith("/socios")&&p!=="/admin-panel.js")return env.ASSETS.fetch(req);
  if(p==="/admin-panel.js")return env.ASSETS.fetch(req);
  if(!env.DB)return p.startsWith("/admin")?page(shell("En configuración",'<section class="panel"><h1>Panel en configuración</h1><p>El almacenamiento todavía no está conectado.</p></section>'),503):error("Servicio todavía no disponible.",503);

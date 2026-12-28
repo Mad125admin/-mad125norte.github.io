@@ -131,24 +131,29 @@ if (admissionForm) {
  const cards=()=>[...list.querySelectorAll('[data-route-date]')];
  const stops=c=>{const a=find(c.querySelector('.route-itinerary')?.textContent||'');return a.length?a:find(c.querySelector('h3').textContent)};
  const ridge='M20 520C110 430 150 330 215 275S300 170 330 130 420 60 520-20';
- const svg=s('svg',{viewBox:'0 0 700 619',role:'group','aria-label':'Mapa de los lugares de nuestras rutas'},s('rect',{width:700,height:619,class:'map-land'}),...[210,150,95,45].map((w,i)=>s('path',{d:ridge,class:'map-hill h'+(i+1),'stroke-width':w})),...[[633,108,34,9,-28],[352,312,22,8,10],[208,486,13,7,-50],[238,309,9,6,0]].map(([x,y,a,b,r])=>s('ellipse',{cx:x,cy:y,rx:a,ry:b,transform:`rotate(${r} ${x} ${y})`,class:'map-water'})),s('text',{x:530,y:590,class:'map-region'},'Madrid ↓'),s('text',{x:92,y:236,class:'map-region',transform:'rotate(-48 92 236)'},'Sierra de Guadarrama'));
- const line=s('path',{class:'map-line',pathLength:100}),pins=s('g');svg.append(line,pins);box.querySelector('.map-canvas').append(svg);
- let active=null,byPlace=new Map();
- function show(card){if(!card||card===active)return;active?.classList.remove('is-active');active=card;card.classList.add('is-active');const p=stops(card),xy=p.map(q=>[X(q[3]),Y(q[2])]);
-  let d='';xy.forEach(([x,y],i)=>{if(!i){d='M'+x+' '+y;return}const [a,b]=xy[i-1],k=i%2?.14:-.14;d+=`Q${Math.round((a+x)/2+(y-b)*k)} ${Math.round((b+y)/2-(x-a)*k)} ${x} ${y}`});line.setAttribute('d',d);line.style.animation='none';line.getBoundingClientRect();line.style.animation='';
-  for(const g of pins.children)g.classList.toggle('on',p.some(q=>q[0]===g.dataset.place));
-  document.getElementById('mapa-ruta').textContent=card.querySelector('h3').textContent+(p.length?'':' · sin puntos en el mapa')}
- const go=card=>{card.scrollIntoView({block:'start'});show(card)};
+ const svg=s('svg',{viewBox:'0 70 700 490',role:'group','aria-label':'Mapa de los lugares de nuestras rutas'},s('rect',{width:700,height:619,class:'map-land'}),...[210,150,95,45].map((w,i)=>s('path',{d:ridge,class:'map-hill h'+(i+1),'stroke-width':w})),...[[633,108,34,9,-28],[352,312,22,8,10],[208,486,13,7,-50],[238,309,9,6,0]].map(([x,y,a,b,r])=>s('ellipse',{cx:x,cy:y,rx:a,ry:b,transform:`rotate(${r} ${x} ${y})`,class:'map-water'})),s('text',{x:530,y:540,class:'map-region'},'Madrid ↓'),s('text',{x:92,y:236,class:'map-region',transform:'rotate(-48 92 236)'},'Sierra de Guadarrama'));
+ const pins=s('g');svg.append(pins);box.querySelector('.map-canvas').append(svg);
+ const tour=document.getElementById('gira'),toggle=tour.querySelector('.tour-toggle'),collage=tour.querySelector('.tour-collage');
+ let active=null,byPlace=new Map(),count=0;
+ function open(on){tour.classList.toggle('is-open',on);list.hidden=!on;toggle.setAttribute('aria-expanded',on);toggle.textContent=on?'Cerrar las rutas':'Ver todas las rutas ('+count+')'}
+ toggle.addEventListener('click',()=>{const on=list.hidden;open(on);if(!on)tour.scrollIntoView({block:'nearest'})});
+ function go(card){open(true);active?.classList.remove('is-active');active=card;card.classList.add('is-active');card.scrollIntoView({block:'center'})}
+ // Una foto de cada ruta para el collage del cartel; si faltan, se completa con las siguientes.
+ function pictures(){const sets=cards().map(c=>[...c.querySelectorAll('.route-gallery:not(.route-poster) img')]),out=[];for(let n=0;out.length<5&&sets.some(g=>g[n]);n++)for(const g of sets)if(g[n]&&out.length<5)out.push(g[n]);
+  collage.replaceChildren(...out.map(i=>{const e=document.createElement('img');e.src=i.getAttribute('src');e.alt='';e.loading='lazy';e.decoding='async';return e}));collage.hidden=!out.length}
+ // Cada fecha enseña hasta tres fotos; el resto se ve al abrirlas.
+ function dates(){for(const c of cards()){const t=c.querySelector('time'),d=new Date(c.dataset.routeDate+'T12:00:00'),b=document.createElement('strong'),m=document.createElement('span');b.textContent=d.getDate();m.textContent=d.toLocaleDateString('es-ES',{month:'short'}).replace('.','').slice(0,3);t.replaceChildren(b,' ',m);
+  const about=c.querySelector('.route-itinerary');about.hidden=plain(about.textContent).replace(/[.\s]+$/,'')===plain(c.querySelector('h3').textContent).trim();
+  for(const g of c.querySelectorAll('.route-gallery')){const more=g.children.length-3;g.classList.toggle('has-more',more>0);if(more>0)g.children[2].dataset.more='+'+more}}}
  function draw(){byPlace=new Map();for(const c of cards())for(const p of stops(c)){if(!byPlace.has(p))byPlace.set(p,[]);byPlace.get(p).push(c)}pins.replaceChildren();
-  for(const [p,cs] of byPlace){const x=X(p[3]),y=Y(p[2]),left=p[4]==='l',label=p[0]+', '+cs.length+(cs.length===1?' ruta':' rutas'),g=s('g',{class:'map-pin',tabindex:0,role:'button','aria-label':label});g.dataset.place=p[0];g.append(s('title',{},label),s('circle',{cx:x,cy:y,r:26,class:'map-hit'}),s('circle',{cx:x,cy:y,r:9,class:'map-dot'}),s('text',{x:x+(left?-17:17),y:y+5+p[5],'text-anchor':left?'end':'start'},p[0]));
+  for(const [p,cs] of byPlace){const x=X(p[3]),y=Y(p[2]),left=p[4]==='l',label=p[0]+', '+cs.length+(cs.length===1?' ruta':' rutas'),g=s('g',{class:'map-pin',tabindex:0,role:'button','aria-label':label});g.dataset.place=p[0];g.append(s('title',{},label),s('circle',{cx:x,cy:y,r:26,class:'map-hit'}),s('circle',{cx:x,cy:y,r:11,class:'map-dot'}),s('text',{x:x+(left?-17:17),y:y+5+p[5],'text-anchor':left?'end':'start'},p[0]));
    const next=()=>{const i=cs.indexOf(active);go(cs[(i+1)%cs.length])};g.addEventListener('click',next);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}});pins.append(g)}
-  stats([[cards().length,'salidas'],[byPlace.size,'lugares'],[list.querySelectorAll('.route-gallery:not(.route-poster) img').length,'fotos']]);box.hidden=!byPlace.size;active?.classList.remove('is-active');active=null;show(cards()[0])}
+  stats([[cards().length,'salidas'],[byPlace.size,'lugares'],[list.querySelectorAll('.route-gallery:not(.route-poster) img').length,'fotos']]);box.hidden=!byPlace.size;count=cards().length;toggle.hidden=!count;dates();pictures();open(!list.hidden)}
  // Cifras sacadas de las propias rutas; suben al aparecer en pantalla.
  let numbers=[],counted=false;const holder=document.getElementById('route-stats'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  function stats(all){numbers=all.filter(x=>x[0]);holder.replaceChildren(...numbers.map(([n,t])=>{const li=document.createElement('li'),b=document.createElement('strong');b.textContent=n;li.append(b,t);return li}));holder.hidden=!numbers.length}
  if(!calm)new IntersectionObserver((seen,o)=>{if(!seen.some(x=>x.isIntersecting)||counted)return;counted=true;o.disconnect();const t0=performance.now();(function step(t){const k=Math.min(1,Math.max(0,(t-t0)/900));[...holder.children].forEach((li,i)=>{li.firstChild.textContent=Math.round(numbers[i][0]*(1-(1-k)**3))});if(k<1)requestAnimationFrame(step)})(t0)}).observe(holder);
- draw();document.addEventListener('rutas-listas',draw);
- let queued=false;addEventListener('scroll',()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;const r=list.getBoundingClientRect(),y=innerHeight*.4;if(r.top>innerHeight||r.bottom<0)return;const c=cards();show(c.findLast(x=>x.getBoundingClientRect().top<=y)||c[0])})},{passive:true});
+ list.hidden=true;draw();document.addEventListener('rutas-listas',draw);
 })();
 
 // La solicitud, pregunta a pregunta. Sin JavaScript se ve el formulario entero.
@@ -162,28 +167,15 @@ if (admissionForm) {
  next.addEventListener('click',forward);back.addEventListener('click',()=>go(at-1));
  form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input,select')){e.preventDefault();forward()}});go(0,false);
 })();
-// Cómo es una salida: la moto avanza al bajar por la página y enciende cada número.
-// Sin JavaScript o con «reducir movimiento», se ve la lista normal con los cinco pasos.
+// Cómo es una salida: botón grande para el vídeo. Sin JavaScript quedan los controles normales.
 (()=>{
- const section=document.getElementById('salida'),steps=section?.querySelector('.ride-steps');if(!steps||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const NS='http://www.w3.org/2000/svg',s=(t,a={},...k)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);e.append(...k);return e},div=c=>{const e=document.createElement('div');e.className=c;return e};
- const items=[...steps.children],last=items.length-1,track=div('ride-track'),stage=div('ride-stage'),scene=div('ride-scene'),small=matchMedia('(max-width:800px)');
- section.querySelector('.wrap').prepend(track);track.append(stage);stage.append(section.querySelector('.section-heading'),scene,steps);section.classList.add('ride-live');
- let START=.07,END=.93;const at=i=>START+(END-START)*i/last;let road,done,bike,wheels,signs,len=0,pos=0,shown=-1,frame=0;
- function moto(){const wheel=x=>s('g',{class:'wheel',transform:'translate('+x+' -15)'},s('g',{},s('circle',{r:13,class:'tyre'}),s('path',{d:'M-10 0H10M0-10V10M-7-7 7 7M-7 7 7-7',class:'spokes'})));const a=wheel(-31),b=wheel(31);wheels=[a.firstChild,b.firstChild];
-  return s('g',{class:'moto'},a,b,s('path',{d:'M-31-15-8-19 6-17M31-15 20-46M-31-15-20-32',class:'frame'}),s('path',{d:'M-14-12H8L14-30H-12Z',class:'engine'}),s('path',{d:'M-40-39-14-37-2-32 20-34 22-46 6-50-6-41-24-43-41-46Z',class:'bodywork'}),s('path',{d:'M20-46 16-55 9-57',class:'frame'}),s('circle',{cx:25,cy:-43,r:4.5,class:'lamp'}),s('path',{d:'M-14-42-18-66-6-74 4-66 11-55M-14-42 2-37-4-20',class:'rider'}),s('circle',{cx:-1,cy:-83,r:10.5,class:'helmet'}),s('path',{d:'M2-87H10V-81H3Z',class:'visor'}))}
- function build(){const m=small.matches;START=m?.15:.07;END=m?.84:.93;const W=m?360:1120,H=m?250:330,d=m?'M-30 205C40 205 60 150 120 160S190 215 245 185 310 130 400 150':'M-60 270C90 270 150 190 290 205S480 285 620 255 800 165 930 190 1080 250 1200 235';
-  road=s('path',{d,class:'road-base'});done=s('path',{d,class:'road-done'});bike=moto();const hills=s('path',{d:m?'M-300 150-200 90-90 160 0 170 50 120 95 145 160 80 225 135 280 95 360 150 460 90 660 160V250H-300Z':'M-1200 200-960 90-760 180-560 80-330 190-160 120 0 200 120 130 230 175 390 60 540 160 660 95 800 165 930 75 1120 190 1300 100 1500 185 1720 85 2000 190 2400 110V330H-1200Z',class:'road-hills'});
-  const svg=s('svg',{viewBox:'0 0 '+W+' '+H,'aria-hidden':'true'},hills,s('path',{d:m?'M-300 205H-30M400 150H700':'M-1200 270H-60M1200 235C1320 220 1500 235 2400 235',class:'road-base'}),road,s('path',{d,class:'road-line'}),done);len=road.getTotalLength();done.style.strokeDasharray=len;
-  signs=items.map((li,i)=>{const p=road.getPointAtLength(len*at(i)),g=s('g',{class:'sign',transform:'translate('+p.x+' '+p.y+')'},s('g',{},s('path',{d:'M0-4V'+(m?-92:-118),class:'pole'}),s('circle',{cy:m?-108:-140,r:m?18:25}),s('text',{y:m?-101:-130,'text-anchor':'middle'},String(i+1))));g.addEventListener('click',()=>{const r=track.getBoundingClientRect();scrollTo({top:scrollY+r.top-top()+(r.height-stage.offsetHeight)*i/last,behavior:'smooth'})});return g});
-  const holder=s('g');holder.append(bike);svg.append(...signs,holder);bike=holder;scene.replaceChildren(svg);shown=-1;place()}
- const top=()=>parseFloat(getComputedStyle(stage).top)||0;
- const target=()=>{const r=track.getBoundingClientRect(),room=r.height-stage.offsetHeight;return room>0?Math.min(1,Math.max(0,(top()-r.top)/room)):0};
- function place(){const l=len*(START+(END-START)*pos),p=road.getPointAtLength(l),q=road.getPointAtLength(l+3),k=small.matches?.72:1.15;bike.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI+') scale('+k+')');done.style.strokeDashoffset=len-l;for(const w of wheels)w.setAttribute('transform','rotate('+l*2.6+')');
-  const now=Math.min(last,Math.floor(pos*last+.1));if(now!==shown){shown=now;signs.forEach((g,i)=>{g.classList.toggle('lit',i<=now);g.classList.toggle('now',i===now)});items.forEach((li,i)=>{li.classList.toggle('now',i===now);li.classList.toggle('past',i<now)})}}
- function tick(){const d=target()-pos;if(Math.abs(d)<.0008){pos+=d;place();frame=0;scene.classList.remove('moving');return}pos+=d*.14;place();frame=requestAnimationFrame(tick)}
- function wake(){if(frame)return;scene.classList.add('moving');frame=requestAnimationFrame(tick)}
- build();pos=target();place();addEventListener('scroll',wake,{passive:true});addEventListener('resize',wake);small.addEventListener('change',build);
+ const video=document.querySelector('.ride-video video'),play=document.querySelector('.ride-play');if(!video||!play)return;
+ const read=document.querySelector('.ride-read');if(read&&matchMedia('(min-width:801px)').matches)read.open=true;
+ play.hidden=false;video.controls=false;
+ play.addEventListener('click',()=>{video.controls=true;video.play().catch(()=>{});video.focus({preventScroll:true})});
+ video.addEventListener('play',()=>{play.hidden=true;video.controls=true});
+ video.addEventListener('ended',()=>{video.controls=false;video.load();play.hidden=false});
+ new IntersectionObserver(seen=>{if(!seen.at(-1).isIntersecting)video.pause()}).observe(video);
 })();
 
 // Visor de fotos: se pasa de una a otra sin salir de la página. Sin JavaScript, cada foto abre en una pestaña.

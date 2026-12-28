@@ -12,6 +12,7 @@
       "/admin/*",
       "/api/*",
       "/assets/rutas/*",
+      "/assets/video/*",
       "/socios",
       "/socios/*"
     ],

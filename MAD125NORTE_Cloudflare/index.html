@@ -75,15 +75,20 @@
   </section>
   <section class="section routes" id="rutas">
     <div class="wrap">
-      <div class="section-heading"><h2>Por dónde hemos rodado</h2><p>Toca un punto del mapa y te llevamos a esa ruta.</p></div>
+      <div class="section-heading"><h2>Por dónde hemos rodado</h2><p>Cada punto es un sitio por el que hemos pasado. Toca uno para ver la ruta.</p></div>
       <ul class="route-stats" id="route-stats" hidden></ul>
       <div class="routes-layout">
         <div class="route-map" id="mapa" hidden>
-          <p class="map-now" id="mapa-ruta" aria-live="polite"></p>
           <div class="map-canvas"></div>
-          <p class="map-note">Mapa orientativo. La línea une los lugares de la ruta; no es la carretera exacta.</p>
+          
         </div>
-        <div class="route-list">
+        <div class="tour" id="gira">
+          <div class="tour-top">
+            <div class="tour-collage" aria-hidden="true"></div>
+            <h3 class="tour-title"><span>La gira de</span> MAD125NORTE</h3>
+            <button class="button tour-toggle" type="button" aria-expanded="false" aria-controls="gira-fechas" hidden>Ver todas las rutas</button>
+          </div>
+        <div class="route-list" id="gira-fechas">
       <h3 class="route-year">2026</h3>
       <div class="route-grid history-grid">
         <!-- Para añadir fotos, inserta un img.route-photo antes de route-body. -->
@@ -177,6 +182,7 @@
         </article>
       </div>
         </div>
+        </div>
       </div>
       <p class="routes-share">¿Viniste a una ruta? <a class="text-link" href="/subir-fotos.html">Comparte tus fotos ↗</a></p>
     </div>
@@ -188,17 +194,19 @@
     </div>
   </section>
   <section class="section ride-day" id="salida" aria-labelledby="salida-title">
-    <div class="wrap">
-      <div class="section-heading"><h2 id="salida-title">Cómo es una salida</h2><p>Para que sepas qué esperar antes de venir. Salimos juntos y volvemos juntos.</p></div>
-    <ol class="ride-steps">
+    <div class="wrap ride-film">
+      <div class="ride-film-text"><h2 id="salida-title">Cómo es una salida</h2><p>Del mensaje en el grupo a la foto en el destino. Dale al play.</p></div>
+      <div class="ride-video"><video controls playsinline preload="none" poster="assets/video/como-es-una-salida.jpg" width="720" height="1280" aria-label="Vídeo: cómo es una salida con MAD125NORTE"><source src="assets/video/como-es-una-salida.mp4" type="video/mp4"></video><button class="ride-play" type="button" aria-label="Ver el vídeo" hidden></button></div>
+      <details class="ride-read" id="normas"><summary>Prefiero leerlo</summary>
+      <ol class="ride-steps">
       <li><h3>Mira la convocatoria</h3><p>En la web verás el recorrido, los puntos de interés y el final de la ruta. La hora y el punto de salida los damos en el grupo de WhatsApp.</p></li>
       <li><h3>Llega con tiempo y el depósito lleno</h3><p>Revisa antes neumáticos, frenos y luces. Así salimos todos juntos y sin prisas.</p></li>
       <li><h3>Charla antes de arrancar</h3><p>Repasamos la ruta, las paradas y cómo vamos a circular. Si es tu primera salida, dilo y te echamos una mano.</p></li>
       <li><h3>En marcha, a ritmo de grupo</h3><p>Respeta las normas, mantén la distancia y no fuerces: nadie tiene que seguir un ritmo con el que no va cómodo.</p></li>
       <li><h3>Paramos y nos reagrupamos</h3><p>Hacemos paradas para descansar, hacer fotos y charlar. Si alguien se queda atrás, lo esperamos.</p></li>
     </ol>
-      <div class="rules-block" id="normas"><h3>La seguridad, siempre primero</h3>
-      <ul class="rules"><li><div><h3>Respeta las normas de circulación.</h3><p>Conduce de forma responsable y adapta el ritmo a la vía y a tu experiencia.</p></div></li><li><div><h3>Cuida al grupo.</h3><p>Respeta las distancias, evita presiones y avisa si tienes que separarte.</p></div></li><li><div><h3>Disfruta con respeto.</h3><p>Compañerismo, buena convivencia y cuidado del entorno.</p></div></li></ul></div>
+      <h3>La seguridad, siempre primero</h3>
+      <ul class="rules"><li><div><h3>Respeta las normas de circulación.</h3><p>Conduce de forma responsable y adapta el ritmo a la vía y a tu experiencia.</p></div></li><li><div><h3>Cuida al grupo.</h3><p>Respeta las distancias, evita presiones y avisa si tienes que separarte.</p></div></li><li><div><h3>Disfruta con respeto.</h3><p>Compañerismo, buena convivencia y cuidado del entorno.</p></div></li></ul></details>
     </div>
   </section>
   <section class="section try-card" id="tu-carne" aria-labelledby="tu-carne-title" hidden>
