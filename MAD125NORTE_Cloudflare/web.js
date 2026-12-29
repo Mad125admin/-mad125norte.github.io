@@ -206,3 +206,5 @@ document.querySelectorAll('.ride-video').forEach(box=>{
  name.addEventListener('input',()=>paint(false));document.getElementById('try-form').addEventListener('submit',e=>e.preventDefault());
  new IntersectionObserver((seen,o)=>{if(!seen.some(x=>x.isIntersecting))return;o.disconnect();import('/carne-dibujo.mjs').then(m=>{draw=m.cardScene;build();paint()}).catch(()=>{section.hidden=true})},{rootMargin:'500px'}).observe(section);
 })();
+// Tienda: si ya se vende en la web del patrocinador, se dice aquí.
+fetch('/api/tienda').then(r=>r.ok?r.json():null).then(r=>{const s=r?.shop,n=document.getElementById('shop-note');if(s&&n)n.textContent=s.url?'Se compra en la web de '+s.name+'.':'Patrocinado por '+s.name+'. Es un ejemplo: aún no se vende.'}).catch(()=>{});
