@@ -167,16 +167,16 @@ if (admissionForm) {
  next.addEventListener('click',forward);back.addEventListener('click',()=>go(at-1));
  form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input,select')){e.preventDefault();forward()}});go(0,false);
 })();
-// Cómo es una salida: botón grande para el vídeo. Sin JavaScript quedan los controles normales.
-(()=>{
- const video=document.querySelector('.ride-video video'),play=document.querySelector('.ride-play');if(!video||!play)return;
- const read=document.querySelector('.ride-read');if(read&&matchMedia('(min-width:801px)').matches)read.open=true;
+// Vídeos: botón grande para darle al play. Sin JavaScript quedan los controles normales.
+{const read=document.querySelector('.ride-read');if(read&&matchMedia('(min-width:801px)').matches)read.open=true}
+document.querySelectorAll('.ride-video').forEach(box=>{
+ const video=box.querySelector('video'),play=box.querySelector('.ride-play');if(!video||!play)return;
  play.hidden=false;video.controls=false;
  play.addEventListener('click',()=>{video.controls=true;video.play().catch(()=>{});video.focus({preventScroll:true})});
  video.addEventListener('play',()=>{play.hidden=true;video.controls=true});
  video.addEventListener('ended',()=>{video.controls=false;video.load();play.hidden=false});
  new IntersectionObserver(seen=>{if(!seen.at(-1).isIntersecting)video.pause()}).observe(video);
-})();
+});
 
 // Visor de fotos: se pasa de una a otra sin salir de la página. Sin JavaScript, cada foto abre en una pestaña.
 (()=>{
