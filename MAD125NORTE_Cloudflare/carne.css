@@ -25,3 +25,9 @@
 }
 /* Código QR de los descuentos */
 .partner-qr{margin:12px 0}.partner-qr summary{display:flex;align-items:center;justify-content:center;min-height:48px;background:#d81f2a;color:#fff;border-radius:8px;font-weight:700;cursor:pointer;list-style:none}.partner-qr summary::-webkit-details-marker{display:none}.partner-qr div{background:#fff;color:#1b1f22;border-radius:12px;margin-top:10px;padding:14px;text-align:center}.partner-qr svg{display:block;width:min(240px,100%);height:auto;margin:0 auto 8px}.partner-qr strong{display:block;font:800 22px/1.2 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;user-select:all}.partner-qr span{display:block;margin-top:6px}
+
+/* Moto realista: el lienzo tapa el dibujo cuando ya está listo */
+.mc-3d{position:absolute;inset:0;width:100%;height:100%;z-index:-1;transition:opacity .6s}.fee-expired .mc-3d{filter:grayscale(1)}
+.mc-card-main::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s}.mc-card-main.con-3d::after{opacity:1;background:linear-gradient(180deg,#0b1218b8,#0b121800 46%)}
+@media(max-width:700px){.con-3d .mc-year{max-width:9em;font-size:14px!important;line-height:1.3}}
+.mc-card .mc-card-main.con-3d .mc-who h2,.mc-card .mc-card-main.con-3d .mc-who h3,.mc-card .mc-card-main.con-3d .mc-who p{color:#fff;text-shadow:0 1px 10px #000a}

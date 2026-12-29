@@ -1,4 +1,7 @@
 "use strict";
+// Moto realista del carné: si no puede cargarse, se queda el dibujo.
+const cardMain=document.querySelector("[data-real]");
+if(cardMain)import("/carne-3d.mjs").then(m=>m.montar(cardMain,JSON.parse(cardMain.dataset.real))).catch(()=>{});
 // Cromo de cada ruta y regalos al entrar en el carné.
 const boxes=[...document.querySelectorAll(".cromo-box")];
 const openCromo=date=>{const box=document.getElementById("cromo-"+date);if(!box)return;for(const b of boxes)if(b.open)b.close();box.showModal();};

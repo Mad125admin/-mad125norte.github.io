@@ -167,6 +167,7 @@ h1{font-size:44px}h2{font-size:30px;line-height:1.1}.panel{background:#24292d;bo
 
 /* Vista previa del dibujo del carné */
 #card-live.mc{max-width:620px;margin:0 0 20px;padding:0}#card-live .mc-card,#card-live .mc-who,#card-live .mc-plate{animation:none}#card-live h2{margin:0 0 6px;font-size:34px;color:#1b1f22}#card-live .mc-card-main{min-height:330px}#card-live .mc-plate strong{font-size:32px}
+#card-live .con-3d h2{color:#fff}
 .pills.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px}.pills.pics button{display:grid;gap:6px;padding:8px;border-radius:12px;background:#dfe8e2;color:#1b1f22;border:3px solid transparent}.pills.pics button:hover{background:#fff}.pills.pics button[aria-pressed=true]{background:#fff;border-color:#c79bea;box-shadow:0 0 0 3px var(--c)}.pills.pics svg{width:100%;height:92px;display:block;pointer-events:none}.pills.pics button[aria-pressed=true] span::before{content:"✓ "}
 .pane h3:focus,.pane h3:focus-visible{outline:none}#card-live .mc-card{margin:0}@media(max-width:800px){#card-live .mc-card-top{padding:10px 12px;gap:7px}#card-live .mc-card-top img{width:36px;height:36px}#card-live .mc-card-top span{font-size:18px}#card-live .mc-tier{font-size:15px;padding:6px 8px;white-space:nowrap}#card-live h2{font-size:28px}#card-live .mc-plate strong{font-size:26px}}
 
