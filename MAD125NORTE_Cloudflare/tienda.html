@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tienda de ejemplo de MAD125NORTE: welcome pack, sudaderas, camisetas, gorros, pegatinas, llaveros y más.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111111">
+  <title>Tienda · MAD125NORTE</title>
+  <link rel="icon" href="/assets/logo.webp" type="image/webp">
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/tienda.js" defer></script>
+</head>
+<body class="shop-page">
+<a class="skip" href="#productos">Saltar a los productos</a>
+<header class="header"><div class="wrap header-inner"><a class="brand" href="/"><span class="brand-logo"><img src="/assets/logo.webp" alt=""></span><span>MAD<span class="red">125</span>NORTE</span></a><a class="text-link" href="/">Volver a la web</a></div></header>
+<p class="shop-demo"><strong>Tienda de ejemplo para testers.</strong> <span>Todavía no se puede comprar: no se cobra ni se envía nada.</span></p>
+<main class="shop">
+  <div class="wrap">
+    <h1>Tienda</h1>
+    <article class="shop-pack" data-product="Welcome pack" data-id="pack">
+      <img src="/assets/tienda/welcome-pack.webp" alt="Welcome pack: mochila de cuerdas negra, llavero redondo y cuatro pegatinas del grupo" width="1160" height="720">
+      <div>
+        <h2>Welcome pack</h2>
+        <p>Para llevarte algo del grupo aunque no seas socio.</p>
+        <ul><li>Mochila de cuerdas</li><li>Llavero</li><li>Pegatinas</li></ul>
+        <p class="shop-price">Precio por decidir</p>
+        <button class="button" type="button" data-add>Añadir el pack</button>
+        <p class="shop-hint">Si te haces <a href="/#socios">Socio o Socio Plus</a>, el pack de bienvenida ya va incluido.</p>
+      </div>
+    </article>
+    <h2 id="productos" tabindex="-1">Por separado</h2>
+    <noscript><p>Activa JavaScript para ver los productos de ejemplo.</p></noscript>
+    <ul class="shop-grid" id="shop-grid"></ul>
+    <p class="shop-plus">Los <a href="/#socios">Socio Plus</a> tendrán descuento en el merchandising oficial, y su sudadera lleva su nombre.</p>
+    <section class="shop-cart" id="cesta" aria-labelledby="cart-title" tabindex="-1">
+      <h2 id="cart-title">Tu cesta</h2>
+      <p id="cart-empty">Está vacía. Añade algo para probar.</p>
+      <ul id="cart-list"></ul>
+      <button class="button" type="button" id="cart-end" hidden>Terminar la prueba</button>
+      <p id="cart-status" role="status"></p>
+    </section>
+  </div>
+</main>
+<a class="shop-float" href="#cesta" id="cart-float" hidden></a>
+<footer><div class="wrap footer-inner"><a class="brand" href="/"><span class="brand-logo"><img src="/assets/logo.webp" alt="" loading="lazy"></span><span>MAD<span class="red">125</span>NORTE</span></a><p>Comunidad motera · Madrid Norte</p><div><a href="/privacidad.html">Privacidad</a><a href="/aviso-legal.html">Aviso legal</a></div></div></footer>
+</body>
+</html>
