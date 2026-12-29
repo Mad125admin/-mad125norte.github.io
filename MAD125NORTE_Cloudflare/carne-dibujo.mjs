@@ -12,6 +12,8 @@ export const guessKind=bike=>(GUESS.find(([,re])=>re.test(bike))||["naked"])[0];
 const COLORS=[[/kawa/i,"#5cc22c"],[/yamaha|suzuki/i,"#2467d6"],[/ktm/i,"#f47b20"],[/husqvarna/i,"#e9edf0"]];
 export const bikeColor=bike=>(COLORS.find(([re])=>re.test(bike))||[0,"#e0303a"])[1];
 
+// Colores para elegir. Sin elegir ninguno, se usa el habitual de la marca.
+export const PALETTE=[["Negro","#2a2e32"],["Gris","#7d868c"],["Plata","#b9c1c6"],["Blanco","#f1f3f4"],["Rojo","#e0303a"],["Granate","#7d1524"],["Naranja","#f47b20"],["Amarillo","#f5c518"],["Dorado","#b98a2e"],["Beige","#d8c49a"],["Marrón","#7a4a2a"],["Verde","#5cc22c"],["Verde oscuro","#1f6b3a"],["Verde militar","#6b7045"],["Turquesa","#17a7a0"],["Azul claro","#5ab4e8"],["Azul","#2467d6"],["Azul marino","#1c2f5e"],["Violeta","#7b3fb5"],["Rosa","#ea5fa0"]];
 const LIGHT='<linearGradient id="sc-light"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient>';
 // La Z125 tiene su propio dibujo; el resto usa el de su tipo.
 const bike=(kind,look,model)=>kind==="naked"&&/\bz ?-?125/i.test(model)?z125(look):realBike(kind,look);

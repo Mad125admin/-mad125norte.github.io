@@ -23,3 +23,5 @@
  .sc-puff circle{transform-box:fill-box;transform-origin:center;animation:sc-puff 1.3s ease-out infinite}.sc-puff circle:last-child{animation-delay:.65s}.sc-puff{opacity:.8}@keyframes sc-puff{from{opacity:.8;transform:scale(.4)}to{opacity:0;transform:translate(-60px,-16px) scale(2)}}
  .fee-expired .mc-scene *{animation:none}.fee-expired .sc-puff{opacity:0}
 }
+/* Código QR de los descuentos */
+.partner-qr{margin:12px 0}.partner-qr summary{display:flex;align-items:center;justify-content:center;min-height:48px;background:#d81f2a;color:#fff;border-radius:8px;font-weight:700;cursor:pointer;list-style:none}.partner-qr summary::-webkit-details-marker{display:none}.partner-qr div{background:#fff;color:#1b1f22;border-radius:12px;margin-top:10px;padding:14px;text-align:center}.partner-qr svg{display:block;width:min(240px,100%);height:auto;margin:0 auto 8px}.partner-qr strong{display:block;font:800 22px/1.2 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;user-select:all}.partner-qr span{display:block;margin-top:6px}
